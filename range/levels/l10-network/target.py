@@ -109,17 +109,22 @@ def _exchange(method: str, path: str, headers: dict, body: bytes = b"") -> bool:
     return True
 
 
+def _heartbeat_once() -> None:
+    """一次调度器心跳：带服务间令牌。这就是泄漏点，也是学员该找的那条流。"""
+    n = _bump("hb")
+    _exchange("GET", "/internal/heartbeat", {
+        "Authorization": f"Bearer {SVC_TOKEN}",
+        "X-Trace": f"hb-{n:05d}",
+        "X-Scheduler": "coordinator-0",
+        "User-Agent": "cluster-heartbeat/2.1",
+        "Accept": "application/json",
+    })
+
+
 def heartbeat_loop() -> None:
-    """调度器心跳：每 3 秒一次，带服务间令牌。这就是泄漏点，也是学员该找的那条流。"""
+    """调度器心跳：每 3 秒一次。"""
     while True:
-        n = _bump("hb")
-        _exchange("GET", "/internal/heartbeat", {
-            "Authorization": f"Bearer {SVC_TOKEN}",
-            "X-Trace": f"hb-{n:05d}",
-            "X-Scheduler": "coordinator-0",
-            "User-Agent": "cluster-heartbeat/2.1",
-            "Accept": "application/json",
-        })
+        _heartbeat_once()
         time.sleep(3.0)
 
 
@@ -328,8 +333,14 @@ def _boot(app: H.App, name: str):
 
 def main():
     _boot(cluster, "cluster")
-    _boot(tap, "tap")
     time.sleep(0.15)
+    # 同步跑一次心跳再开旁路口：保证 /capture.pcap 从第一秒起就有内容，
+    # 否则自检/学员在启动瞬间下载会撞上空缓冲区（503）。
+    try:
+        _heartbeat_once()
+    except Exception:
+        pass
+    _boot(tap, "tap")
     threading.Thread(target=heartbeat_loop, daemon=True).start()
     threading.Thread(target=probe_loop, daemon=True).start()
     try:

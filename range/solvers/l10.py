@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.request
 
@@ -41,6 +42,12 @@ def solve(level, ctx, svcs):
     if status != 200:
         raise RuntimeError(f"镜像口首页不可用 {status}")
     status, headers, data = _get(f"http://127.0.0.1:{tap}/capture.pcap")
+    # 抓包缓冲区是环形的，启动瞬间可能还没填上；像真实工具那样重试几次再判失败。
+    for _ in range(20):
+        if status == 200 and data:
+            break
+        time.sleep(0.25)
+        status, headers, data = _get(f"http://127.0.0.1:{tap}/capture.pcap")
     if status != 200 or not data:
         raise RuntimeError(f"抓包下载失败 {status}（len={len(data)}）")
     if not data.startswith(b"\xd4\xc3\xb2\xa1"):
