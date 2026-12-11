@@ -39,6 +39,11 @@ def solve(level, ctx, svcs):
 
     # 1) 旁路口：先确认它在（首页），再下载原始抓包
     status, _h, _b = _get(f"http://127.0.0.1:{tap}/")
+    for _ in range(20):
+        if status == 200:
+            break
+        time.sleep(0.25)
+        status, _h, _b = _get(f"http://127.0.0.1:{tap}/")
     if status != 200:
         raise RuntimeError(f"镜像口首页不可用 {status}")
     status, headers, data = _get(f"http://127.0.0.1:{tap}/capture.pcap")

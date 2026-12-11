@@ -543,6 +543,11 @@ class Ctx:
             if tail:
                 print(c(tail, "grey"))
             raise RuntimeError(f"service {name} failed to start")
+        # 多端口要等**全部**就绪：只等第一个端口会让慢一点的端口（如 l10 的 tap）
+        # 在自检/学员首次请求时还没 listen。
+        for pname, p in ports.items():
+            if p != first and not wait_port(p):
+                raise RuntimeError(f"service {name} 的 {pname} 端口 {p} 未就绪")
         return ports
 
     def stop_all(self) -> list:
