@@ -117,13 +117,19 @@ try:
 
     port = svcs[0]["port"] if svcs else 0
     flag = None
+
+    def direct(path: str) -> str:
+        """像学员用 curl 一样，直接打 127.0.0.1 上的靶标（控制台不再代发请求）。"""
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}{path}", timeout=5) as r:
+                return r.read().decode("utf-8", "replace")
+        except Exception:
+            return ""
+
     if port:
         # 1) robots.txt
-        code, r = call("/api/proxy", "POST",
-                       {"level": "l01", "port": port, "method": "GET",
-                        "path": "/robots.txt", "body": ""})
-        robots = r.get("body", "") if code == 200 else ""
-        check("proxy 读 robots.txt", "Disallow" in robots, robots.splitlines()[0] if robots else "")
+        robots = direct("/robots.txt")
+        check("直连靶标读 robots.txt", "Disallow" in robots, robots.splitlines()[0] if robots else "")
         panel = ""
         for line in robots.splitlines():
             if line.lower().startswith("disallow:") and "/ops" in line:
@@ -131,21 +137,16 @@ try:
         check("robots 里有运维目录", bool(panel), panel)
 
         if panel:
-            call("/api/proxy", "POST", {"level": "l01", "port": port, "method": "GET",
-                                        "path": panel, "body": ""})
-            code, js = call("/api/proxy", "POST",
-                            {"level": "l01", "port": port, "method": "GET",
-                             "path": "/static/ops.js", "body": ""})
-            m = re.search(r"'(/[^']*\?reveal=1)'", js.get("body", "") if code == 200 else "")
+            direct(panel)
+            js = direct("/static/ops.js")
+            m = re.search(r"'(/[^']*\?reveal=1)'", js)
             reveal = m.group(1) if m else ""
             check("前端脚本里有展开参数", bool(reveal), reveal)
             if reveal:
-                code, cfg = call("/api/proxy", "POST",
-                                 {"level": "l01", "port": port, "method": "GET",
-                                  "path": reveal, "body": ""})
-                m2 = re.search(r"DSEC\{l01-[0-9a-f]+\}", cfg.get("body", ""))
+                cfg = direct(reveal)
+                m2 = re.search(r"DSEC\{l01-[0-9a-f]+\}", cfg)
                 flag = m2.group(0) if m2 else None
-                check("proxy 展开完整凭据", bool(flag), flag or "")
+                check("展开完整凭据", bool(flag), flag or "")
 
     auto_hint = ""
     for _ in range(3):
@@ -157,6 +158,7 @@ try:
         code, res = call("/api/check/l01", "POST", {"submission": flag})
         check("POST /api/check/l01", code == 200 and res.get("passed") is True,
               f"得分 {res.get('earned')} | {res.get('message','')[:50]}")
+        check("通过后返回本关 flag", res.get("flag") == flag, (res.get("flag") or "")[:24])
 
     code, lv2 = call("/api/level/l01")
     done = [s["id"] for s in lv2.get("steps", []) if s.get("done")]
@@ -180,7 +182,7 @@ try:
     check("GET /api/events/l01", code == 200 and ev["count"] > 0, f"{ev.get('count')} 条")
 
     code, bad = call("/api/proxy", "POST", {"level": "l01", "port": 1, "method": "GET", "path": "/"})
-    check("proxy 端口白名单", code == 403, str(code))
+    check("内置代理已移除（v4）", code == 404, str(code))
 
     code, h = call("/api/hint/l01", "POST", {})
     check("POST /api/hint/l01", code == 200 and h.get("ok"),

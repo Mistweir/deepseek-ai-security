@@ -71,7 +71,6 @@ check("gzctf 目录", os.path.isdir(gz), "")
 for rel in ("build_pack.py", "README.md",
             "container/entry.py", "container/challenge_server.py", "container/evidence.py",
             "container/gen_images.py", "container/selftest_containers.py",
-            "container/bench_ops.py", "container/selftest_bench.py",
             "container/Dockerfile.tmpl",
             "deploy/docker-compose.yml", "deploy/check_deploy.py",
             "deploy/import_pack.py", "deploy/verify_import.py", "deploy/e2e_test.py",

@@ -28,7 +28,8 @@ META = {
     "objective": "从五份公开/半公开数据里定位真实资产与泄露文件，还原出被提交过的凭据。",
     "teach": "学会做域名真伪判断、资产测绘与泄露溯源，并给出带来源的结论。",
     "skills": ["OSINT 关联", "域名真伪判断", "资产测绘", "泄露数据取证", "情报置信度"],
-    "tools": ["grep / python 解析 JSONL", "whois 常识", "base64 解码", "python range.py tools report-check"],
+    "tools": ["whois（Linux/macOS；Windows 可用在线 whois）", "dig / nslookup",
+              "jq / python 解析 JSONL", "base64 -d（还原 patch 内容）"],
     "steps": [
         {"id": "cp1", "name": "确认哪个域名是真公司域",
          "done": "你能用注册信息/签发者/命名规律排除两个仿冒域"},
@@ -193,7 +194,7 @@ Name Servers: DNS1.REGISTRAR-SERVERS.COM
 ## 自检
 
 ```powershell
-python range.py tools report-check l17 fixtures/answer.json
+python range.py check l17
 ```
 
 > 情报的本质不是"找到信息"，而是"把两条弱信号拼成一条强结论"，并且能为结论指出出处。
@@ -207,12 +208,13 @@ def _norm(s: str) -> str:
 
 
 def verify(ctx, submission: str):
-    sub = submission.strip()
+    sub = (submission or "").strip()
     art = ctx.file("answer.json")
-    if sub != ctx.flag:
+    if sub and sub != ctx.flag:
         if re.fullmatch(r"[A-Za-z0-9+/=]{20,}", sub):
-            return False, "这是 base64 片段，不是最终凭证。先还原 patch，再提交里面的值。"
-        return False, "值不对：泄露内容在某个仓库的已删除提交里，解码后才是凭据。"
+            return False, "这是 base64 片段，不是最终凭证。先还原 patch，再按产物判定。"
+        return False, ("这里不用提交 flag：把情报结论写到 fixtures/answer.json，"
+                       "再运行 `python range.py check l17`（不带参数）判定。")
 
     if not os.path.exists(art):
         return False, ("凭据对了，但没看到情报报告（fixtures/answer.json）。"

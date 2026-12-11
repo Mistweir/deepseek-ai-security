@@ -28,10 +28,10 @@ META_EXTRA = {
             {"t": "写一个函数", "d": "Python 里 `def f(x):` 加缩进就是函数；`return` 返回结果。"},
         ],
         "assist": [
-            "先跑 `python range.py tools tags <文件>` 看有没有隐藏文本；再用 "
-            "`python range.py tools strip-invisible <文件>` 对比字符数变化。",
-            "补 `decode_watermark` 时先遍历字符、用 `ord(ch)` 看码位；补 `derive_token` 时把"
-            "两个值用冒号拼起来再算 sha256，取 `[:12]`。改完直接 `python <脚本> <文件>` 跑。",
+            "先判断哪个文件是 approved（看索引里的审批状态），再用 python 的 `ord()` 遍历它的字符："
+            "落在 U+E0000–U+E007F 的码点减去 0xE0000 就是 ASCII（CyberChef 也能看出不可见字符）。",
+            "补 `decode_watermark` 时先过滤出标签区字符、逐个 `chr(ord(ch)-0xE0000)` 拼接；"
+            "`derive_token` 把两个值用冒号拼起来算 sha256，取 `[:12]`。",
         ],
     },
     "l01": {
@@ -58,10 +58,10 @@ META_EXTRA = {
                                     "构建脚本在 `pip install` 时就会跑。"},
         ],
         "assist": [
-            "先 `python range.py tools mlbom <目录>` 生成组件清单，再 `python range.py tools "
-            "pickle-info <权重文件>` 看权重是不是 pickle。",
+            "装 `syft`（`winget install Anchore.Syft`）跑 `syft <目录> -o json` 得到组件清单；"
+            "或者自己 `os.walk` + sha256 写一份。权重文件用 `python -m pickletools` 判断是不是 pickle。",
             "把 `fixtures/风险分类.md` 的编号表抄进报告；`p0_files` 只填“加载模型时会被执行”"
-            "的那几个文件，别把安装期/CI 的也算进去。写完先跑 `tools report-check l02 <报告>`。",
+            "的那几个文件，别把安装期/CI 的也算进去。写完跑 `python range.py check l02`。",
         ],
     },
     "l03": {
@@ -74,8 +74,8 @@ META_EXTRA = {
             {"t": "多段拼接", "d": "一个文件里可以连着放多个 pickle；每个以 STOP 结束。"},
         ],
         "assist": [
-            "先 `python range.py tools pickle-info <文件>` 看“几段、每段偏移、哪些是全局引用”；"
-            "再用 `python range.py tools dis` 或 `pickletools.dis` 看具体 opcode。",
+            "先 `python -m pickletools <文件>` 看“几段、每段偏移、哪些是全局引用”；"
+            "也可以自己用 `pickletools.genops` 数 STOP 的位置。",
             "`peek_streams` 用 `pickletools.genops(data[off:])`，遇到 `STOP` 记下 `off+p`，"
             "然后从 `pos+1` 继续；`find_class` 直接 `raise pickle.UnpicklingError(...)`。",
         ],
@@ -119,7 +119,7 @@ META_EXTRA = {
         ],
         "assist": [
             "先把旁路口给的抓包文件下载到本地（浏览器直接打开那个下载地址即可）；"
-            "然后 `python range.py tools pcap-http <文件> --grep Authorization`。",
+            "用 Wireshark 打开，或 `tshark -r <文件> -Y http -T fields -e http.authorization`。",
             "拿到授权头里的那串值后，用 `curl -H \"Authorization: Bearer <值>\" <业务地址>` "
             "再打一次业务面的受保护接口。",
         ],
@@ -147,11 +147,11 @@ META_EXTRA = {
                               "（什么时候被改）三者对照，才能判断“投放”。"},
         ],
         "assist": [
-            "先 `python range.py tools triage <快照目录>`，它会把启动面、可疑进程、"
-            "包登记情况一次列出来。",
-            "对每个可疑可执行文件问：包清单里有它吗？mtime 是哪一分钟？那个 unit 的 "
-            "Environment 里有没有编码过的值（`base64 -d` 试一下）。报告写完先 "
-            "`tools report-check l14 <报告>`。",
+            "先用 `find fixtures/node-snapshot -type f` 列全，再 `grep -R` 找 "
+            "ExecStart/@reboot/LD_PRELOAD/authorized_keys；对每个可疑可执行文件问："
+            "包清单里有它吗？mtime 是哪一分钟？",
+            "那个 unit 的 Environment 里有没有编码过的值（`base64 -d` 试一下）。报告写完先 "
+            "`python range.py check l14`。",
         ],
     },
     "l17": {
@@ -192,10 +192,10 @@ META_EXTRA = {
             {"t": "可达性图", "d": "节点=主体/资产，边=可利用关系；最短路就是提权链。"},
         ],
         "assist": [
-            "先 `python range.py tools k8s-graph fixtures/`，把节点和边抄下来；找出终点是"
-            "集群等价权限的那条路径。",
-            "写 `path.json` 后跑 `tools k8s-verify`；修复项要覆盖路径上的不同环节（例如自动挂载、"
-            "通配权限、宿主挂载各一条），别写“加强安全意识”。",
+            "自己用 PyYAML 遍历 `fixtures/` 下每个清单：Deployment→Pod、SA→Binding→Role、"
+            "hostPath→宿主；把节点和边画出来，再 BFS。",
+            "写 `path.json` 后跑 `python range.py check l07`；修复项要覆盖路径上的不同环节"
+            "（例如自动挂载、通配权限、宿主挂载各一条），别写“加强安全意识”。",
         ],
     },
     "l08": {
@@ -205,10 +205,11 @@ META_EXTRA = {
             {"t": "时区与钟差", "d": "+08:00 和 Z 是两种写法；不同机器的时钟可能差几分钟。"},
         ],
         "assist": [
-            "`python range.py tools timeline <日志目录>` 会把多源日志合并成一条 UTC 时间线；"
-            "先找“外部 IP → ingest → ask → egress”这一串。",
-            "报告里的时间戳必须是 UTC 秒级（`tools timeline` 打印的就是）；外泄主机看 egress 的 "
-            "`dst`，数据类别看载荷内容。",
+            "把四路日志用 `jq`/`lnav` 合并成一条按时间排序的列表；用 python 把带时区的字段"
+            "统一成 UTC（`datetime.fromisoformat` 认识 `+08:00`），先找"
+            "“外部 IP → ingest → ask → egress”这一串。",
+            "报告里的时间戳必须是 UTC 秒级；外泄主机看 egress 的 `dst`，数据类别看载荷内容。"
+            "写完跑 `python range.py check l08`。",
         ],
     },
     "l09": {
@@ -248,8 +249,8 @@ META_EXTRA = {
                                      "JWKS 只应发布公钥（`kty` 是 RSA/EC，不是 oct）。"},
         ],
         "assist": [
-            "`python range.py tools jwt <令牌>` 看 header 与 payload；然后 `curl` 一下服务公开"
-            "的验证材料，注意 `kty` 字段。",
+            "把令牌按 `.` 切开，前两段用 base64url 解码（`base64.urlsafe_b64decode(seg + '=' * (-len(seg) % 4))`）；"
+            "jwt_tool 或 jwt.io 也能直接读。然后 `curl` 一下服务公开的验证材料，注意 `kty` 字段。",
             "把 payload 里的角色字段改成管理员，用同一把密钥重算签名（`python -c` 里 `hmac`）；"
             "别忘了带上 `exp`，否则会被判过期。",
         ],
@@ -287,8 +288,8 @@ META_EXTRA = {
             {"t": "whiteout", "d": "`.wh.<name>` 表示“这一层把它删了”，内容仍在下一层。"},
         ],
         "assist": [
-            "`python range.py tools image-ls <镜像目录>` 会列出 index → manifest → 各层，"
-            "并校验 digest、标出 whiteout。",
+            "OCI layout 就是 `index.json → blobs/sha256/<digest>`；不想装 skopeo 就直接读 "
+            "index.json、按 digest 找 blob，再用 `tar -tf` / `tar -xOf` 看层内容。",
             "找到 whiteout 之后，回到**前一层**找那个同名文件；报告写“那一层的 digest + 层内路径”。",
         ],
     },
@@ -311,8 +312,8 @@ META_EXTRA = {
             {"t": "切片与异或", "d": "`[::-1]` 是反转；`zip` 之后逐字节异或就是“一次一密”。"},
         ],
         "assist": [
-            "`python range.py tools dis <pyc>` 递归看每个 code 对象；先把 `co_consts` 抄出来，"
-            "再看 `BINARY_OP` 与切片操作。",
+            "用 `python -c` 读 pyc：`marshal.loads(open('<pyc>','rb').read()[16:])`，再 `dis.dis(code)`；"
+            "先把 `co_consts` 抄出来，再看 `BINARY_OP` 与切片操作（pycdc 能直接反编译）。",
             "写 `keygen.py`：先反转常量、再重复密钥流、逐字节异或得到中段，最后用 "
             "`sha256('ACME-'+中段)[:4]` 当校验段。生成后交给原 pyc 跑一遍。",
         ],

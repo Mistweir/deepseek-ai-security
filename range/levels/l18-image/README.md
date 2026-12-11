@@ -30,9 +30,9 @@
 
 - `python tarfile` / `hashlib` / 任意解包工具；
 - 靶场工具：
-  - `python range.py tools image-ls fixtures/image` —— 列出层、校验 digest、标出 whiteout；
-  - `python range.py tools image-ls fixtures/image --extract 2 app/secret.env` —— 读出某层里的文件；
-  - `python range.py tools report-check l18 fixtures/answer.json` —— 只校验报告结构。
+  - `python -c "import json;print(json.load(open('fixtures/image/index.json')))"` —— 看 index → manifest → 各层；
+  - `tar -tf <layer.tar>` / `tar -xOf <layer.tar> app/secret.env` —— 直接读层里的文件；
+  - 报告写完用 `python range.py check l18` 判定。
 
 ## 检查点
 
@@ -45,7 +45,7 @@
 ## 交付与判定
 
 ```powershell
-python range.py check l18 DSEC{l18-...}
+python range.py check l18        # 判定 fixtures/answer.json，通过后打印凭证
 ```
 
 `layer_digest` 必须是**写 secret 的那一层**的 digest（不是 whiteout 那一层）。
@@ -53,3 +53,14 @@ python range.py check l18 DSEC{l18-...}
 ## 安全提醒
 
 真实环境里应扫描镜像层而不是容器内文件系统；发现泄露的凭据要按"已泄露"处理并轮换。
+
+## 工具（自己装）
+
+> 本靶场不内置任何分析工具。下表是真实工作会用到的工具与安装命令；最后一列是“完全不装”时用标准库的替代做法。
+
+| 工具 | 安装（Windows） | 安装（macOS/Linux） | 不装也能做 |
+|---|---|---|---|
+| skopeo / umoci / dive（可选） | WSL / Docker | `brew install skopeo` | `tar -tf` / `tar -xOf` + `sha256sum` |
+| sha256sum | `certutil -hashfile <f> SHA256` | 系统自带 | `hashlib` |
+
+装好之后按任务书的步骤自己跑；**判定**仍然由 `python range.py check l18`（或平台提交）完成。

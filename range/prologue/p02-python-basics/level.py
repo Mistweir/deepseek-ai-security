@@ -169,10 +169,11 @@ def _load_student(ctx):
 
 def verify(ctx, submission: str):
     sub = (submission or "").strip()
-    if sub != ctx.flag:
+    if sub and sub != ctx.flag:
         if sub.startswith("DSEC{"):
-            return False, "编号不对：它是 lesson.py 自检全通过后打印出来的。"
-        return False, "提交 lesson.py 打印出来的那个编号（形如 DSEC{...}）。"
+            return False, "编号不对：它是 lesson.py 自检全通过后才有的。"
+        return False, ("这里不用提交编号：把三个函数补完，"
+                       "再运行 `python range.py check p02`（不带参数）判定。")
 
     try:
         mod = _load_student(ctx)

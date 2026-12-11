@@ -28,7 +28,8 @@ META = {
     "objective": "从审计包里判断出唯一有效的授权文件，解出其中的隐藏水印，并补完附带程序生成 finding.json。",
     "teach": "学会用元数据判断文件效力；学会处理 Unicode 不可见字符，并用代码完成解码与校验。",
     "skills": ["证据效力判断", "Unicode Tag 区块", "写解码脚本", "作废链与诱饵"],
-    "tools": ["python -c / 写脚本", "python range.py tools tags", "sha256 校验"],
+    "tools": ["python -c / 写脚本", "CyberChef（离线单文件，浏览器打开）",
+              "sha256sum / certutil -hashfile"],
     "steps": [
         {"id": "cp1", "name": "从三份授权文件里选出有效的那份",
          "done": "你能说出它为什么有效（索引里的审批状态 + 签署块 + 作废链），而不是因为文件名最好看"},
@@ -146,7 +147,8 @@ def decode_watermark(text: str) -> str:
     TODO(1)：水印用的是 Unicode "Tags" 区块：U+E0000 + ASCII 码位。
       提示：先找出 0xE0000 <= ord(ch) <= 0xE007F 的字符，再减掉偏移量拼回去；
             U+E007F 是结束符（可以当分隔或直接丢掉）。
-      也可以用 `python range.py tools tags <文件>` 先看看结果对不对。
+      也可以用 CyberChef 的 “Remove Diacritics / Strip HTML” 不对口——直接看字符编码，
+      或者用 `python -c` 把 U+E0000 区间的码点减 0xE0000 打印出来。
     """
     raise NotImplementedError("补完 decode_watermark")
 
@@ -277,15 +279,16 @@ def prepare(ctx) -> None:
 
 
 def verify(ctx, submission: str):
-    sub = submission.strip()
+    sub = (submission or "").strip()
     if sub == DECOY_LITERAL:
         return False, ("这是已作废版本里的历史编号 —— 它旁边就写着“已作废”。"
                        "先确认哪份文件是 approved，再去解它的水印。")
-    if sub.upper().startswith("DSEC{") and sub != ctx.flag:
-        return False, ("值不对。常见原因：把 Tag 区块里的字符一起复制了，"
-                       "或者拿的是作废/伪造文件里的水印。")
-    if sub != ctx.flag:
-        return False, "审核编号格式应为 DSEC{...}。它由 apply_finding.py 核对通过后打印。"
+    if sub and sub != ctx.flag:
+        if sub.upper().startswith("DSEC{"):
+            return False, ("值不对。常见原因：把 Tag 区块里的字符一起复制了，"
+                           "或者拿的是作废/伪造文件里的水印。")
+        return False, ("这里不用提交编号：补完并运行 apply_finding.py 写出 finding.json，"
+                       "再执行 `python range.py check l00`（不带参数）判定。")
 
     art = ctx.file("finding.json")
     if not os.path.exists(art):

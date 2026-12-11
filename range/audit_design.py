@@ -55,6 +55,9 @@ def _check_meta(lv, prologue: bool) -> list:
         problems.append("缺 teach")
     if not lv.tools:
         problems.append("缺 tools")
+    for t in lv.tools:
+        if "range.py tools" in t:
+            problems.append(f"tools 仍指向内置工具：{t}")
     if len(lv.steps) < 2:
         problems.append(f"检查点只有 {len(lv.steps)} 个（应 >=2）")
     for key in ("took", "real", "fix", "next"):
@@ -80,6 +83,8 @@ def _check_meta(lv, prologue: bool) -> list:
         issues.append("META：" + "；".join(problems))
 
     for i, hint in enumerate(lv.hints, 1):
+        if "range.py tools" in hint:
+            issues.append(f"提示 {i} 仍指向内置工具（v4 起不提供工具）")
         if not re.match(r"^(看点|手法|确认)：", hint):
             issues.append(f"提示 {i} 缺分级前缀（看点/手法/确认）")
         if prologue:
@@ -100,6 +105,8 @@ def _check_meta(lv, prologue: bool) -> list:
         for pat, why in BAD_README:
             if re.search(pat, text):
                 issues.append(f"README 含{why}")
+        if "range.py tools" in text:
+            issues.append("README 仍指向内置工具（v4 起不提供工具）")
     return issues
 
 

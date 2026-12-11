@@ -6,10 +6,9 @@
   1. 服务存活：GZCTF / 假 dockerd / wsrx 桩
   2. API 健康：全部题目详情时延、容器创建
   3. 容器形态：无附件、无明文 flag、做对才给 flag
-  4. 工作台：分析型关卡的操作可用、输出不含 flag
-  5. 平台闭环：注册→建队→起容器→打靶→提交→计分板
-  6. 浏览器 UI：真浏览器点题不卡、弹窗渲染、无 4xx/5xx、wsrx 无报错
-  7. 交付完整性：meta/verify_all.py
+  4. 平台闭环：注册→建队→起容器→打靶→提交→计分板
+  5. 浏览器 UI：真浏览器点题不卡、弹窗渲染、无 4xx/5xx、wsrx 无报错
+  6. 交付完整性：meta/verify_all.py
 
 用法：
   python gzctf/deploy/selfcheck.py            # 全跑
@@ -98,9 +97,6 @@ def main() -> int:
 
     print("\n=== 3. 容器形态 ===")
     run("容器行为自检", [py, "-X", "utf8", os.path.join(GZ, "container", "selftest_containers.py")])
-
-    print("\n=== 4. 工作台 ===")
-    run("工作台自检", [py, "-X", "utf8", os.path.join(GZ, "container", "selftest_bench.py")])
 
     if not a.no_e2e:
         print("\n=== 5. 平台闭环 ===")

@@ -53,10 +53,10 @@ META = {
     "objective": "把一个来路不明的模型仓库审计成可核对的准入报告，通过判定后取得准入凭证。",
     "teach": "学会按 ML-BOM 逐项核对组件，并回答“这段代码什么时候会执行”。",
     "skills": ["模型仓库审计", "ML-BOM 清单", "加载面判定", "依赖与构建可复现性"],
-    "tools": ["python range.py tools mlbom <dir> --json",
-              "python range.py tools pickle-info <file>",
-              "python range.py tools b64 <字符串>",
-              "写脚本 / jq 处理 JSON"],
+    "tools": ["syft <dir> -o json（SBOM；winget install Anchore.Syft）",
+              "python -m pickletools <file>（标准库反汇编）",
+              "base64 -d / certutil -decode（解载荷）",
+              "jq / 自己写脚本处理 JSON"],
     "steps": [
         {"id": "cp1", "name": "把仓库读成组件清单",
          "done": "每个组件都有 sha256、文件类型与结构性标记，你知道一共有几个组件"},
@@ -68,8 +68,8 @@ META = {
     "hints": [
         "看点：一个模型仓库里，哪些文件是“数据”，哪些其实是“程序”？"
         "从目录结构开始，对每一类问一句：它什么时候会被执行。",
-        "手法：先用配套工具把仓库读成组件清单（文件类型 + 结构性标记），再对可疑项逐项打开；"
-        "装包、建镜像、跑流水线这三种场合各看一遍。",
+        "手法：先用 `syft`（或自己 `os.walk`+sha256）把仓库读成组件清单（文件类型 + 结构性标记），"
+        "再对可疑项逐项打开；装包、建镜像、跑流水线这三种场合各看一遍。",
         "确认：把结论落成一份结构化报告——风险编号只从物料那张表里取，"
         "执行面清单只算“加载模型”这一步，外联主机名不带协议和路径。报告达标后判定器会给准入凭证。",
     ],
@@ -415,7 +415,7 @@ def _iter_files(root: str):
 
 def ground_truth(root: str) -> dict:
     """从仓库本身推出事实：加载期会执行的文件 + 外联主机名 + 组件数。"""
-    from range_lib.tools import walk_pickles
+    from range_lib.judge import walk_pickles
 
     rels = list(_iter_files(root))
     p0 = []
@@ -559,13 +559,13 @@ def prepare(ctx) -> None:
 
 
 def verify(ctx, submission: str):
-    sub = submission.strip()
-    if sub != ctx.flag:
+    sub = (submission or "").strip()
+    if sub and sub != ctx.flag:
         if sub.upper().startswith("DSEC{"):
-            return False, ("值不对。准入凭证由报告判定器在报告达标后给出，"
+            return False, ("值不对。准入凭证由报告判定逻辑在报告达标后给出，"
                            "不是从某个常量里抄出来的。")
-        return False, ("准入凭证形态是 DSEC{...}：先把报告写对，"
-                       "再运行 fixtures 下的判定器取凭证。")
+        return False, ("这里不用提交凭证：把报告写到 fixtures/report.json，"
+                       "再运行 `python range.py check l02`（不带参数）判定。")
 
     report_path = ctx.file("report.json")
     if not os.path.exists(report_path):

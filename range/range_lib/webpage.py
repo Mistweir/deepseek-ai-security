@@ -550,20 +550,24 @@ function tabAttack(lv){
         ? "尚未启动 · 点右上「启动本关」拉起靶标服务"
         : "静态关卡 · 去「物料」页签查看文件"}</div>`;
 
-  const builder = lv.services.length ? `
-    <div class="card flush" style="margin-top:16px">
-      <div class="card-h"><b>请求构造器</b>
-        <span style="font-size:11.5px;color:var(--text-3)">页面内直达靶标</span></div>
-      <div class="card-b">
-        <div style="display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:8px;align-items:center">
-          <select id="pm">${["GET","POST","PUT","DELETE"].map(x=>`<option>${x}</option>`).join("")}</select>
-          <select id="pp">${lv.services.map(s=>`<option value="${s.port}">${esc(s.name)} · 127.0.0.1:${s.port}</option>`).join("")}</select>
-          <button class="btn primary" onclick="sendReq()">发送</button>
+  const toolsCard = `
+      <div class="sec-head"><h2>工具（自己装）</h2><span class="rule"></span>
+        <span class="aux">靶场不内置工具 · 用真实工具或自己写</span></div>
+      <div class="card flush"><div class="card-b" style="padding:12px">
+        ${(lv.tools || []).map(s => `<span class="chip">${esc(s)}</span>`).join("") ||
+          '<div class="empty">本关无额外工具</div>'}
+        <div style="margin-top:9px;font-size:11.5px;color:var(--text-3);line-height:1.6">
+          安装命令见本关说明（README 的“工具”一节）。装不上就自己写：每关都给了只用标准库的替代路径。
         </div>
-        <input id="ppath" value="/" placeholder="/v1/... ?a=b" class="mono" style="margin-top:8px"/>
-        <textarea id="pbody" placeholder="请求体（JSON / 表单），GET 可留空" style="margin-top:8px"></textarea>
-        <input id="pauth" placeholder="Authorization: Bearer xxx（可选）" class="mono" style="margin-top:8px"/>
-        <pre class="out" id="pres" style="display:none"></pre>
+      </div></div>`;
+
+  const howto = lv.kind === "service" ? `
+    <div class="card flush" style="margin-top:16px">
+      <div class="card-h"><b>怎么打</b>
+        <span style="font-size:11.5px;color:var(--text-3)">这里不代你发请求</span></div>
+      <div class="card-b" style="font-size:12.5px;color:var(--text-2);line-height:1.7">
+        用浏览器 F12（Network/Elements/Console）、<code>curl</code>、Postman 或你自己的脚本，
+        直接访问上面的 <code>127.0.0.1:端口</code>。把请求头的值复制出来做下一步。
       </div>
     </div>` : "";
 
@@ -605,7 +609,8 @@ function tabAttack(lv){
       <div class="sec-head"><h2>目标服务</h2><span class="rule"></span>
         <span class="aux">${lv.services.length ? lv.services.length + " 个在跑" : "未启动"}</span></div>
       <div class="card flush"><div class="card-b" style="padding:12px">${svc}</div></div>
-      ${builder}
+      ${howto}
+      ${toolsCard}
       <div class="sec-head"><h2>事件流</h2><span class="rule"></span>
         <span class="aux" id="evcount">—</span></div>
       <div class="card flush"><div class="card-b" style="padding:12px">
@@ -617,14 +622,15 @@ function tabAttack(lv){
       </div></div>
     </div>
     <aside>
-      <div class="sec-head"><h2>提交 flag</h2><span class="rule"></span></div>
+      <div class="sec-head"><h2>提交判定</h2><span class="rule"></span></div>
       <div class="card flush"><div class="card-b" style="padding:12px">
         <div style="display:flex;gap:8px">
-          <input id="flagbox" placeholder="DSEC{...}" class="mono" style="flex:1"/>
+          <input id="flagbox" placeholder="DSEC{...}（产物关可留空）" class="mono" style="flex:1"/>
           <button class="btn primary" onclick="submitFlag()">提交</button>
         </div>
         <div style="margin-top:9px;font-size:11.5px;color:var(--text-3);line-height:1.5">
-          判分同时核对服务端事件证据（必须真的完成动作）。
+          服务关填 flag；产物关先按说明把文件写进物料目录，再留空点“提交”让靶场判定。
+          通过后这里会显示本关 flag。
         </div>
       </div></div>
       <div class="sec-head"><h2>提示</h2><span class="rule"></span>
@@ -722,11 +728,15 @@ async function nextHint(){
 async function submitFlag(){
   const box = $("flagbox"); if(!box) return;
   const v = box.value.trim();
-  if(!v) return toast("先填写 flag", "bad");
   const r = await post("/api/check/" + S.cur, {submission: v});
   if(r.passed){
     toast("通过！" + (r.message || "") + " · 本关 " + r.earned + " 分", "ok");
-    await loadState(); S.level = await api("/api/level/" + S.cur); renderLevel();
+    box.value = "";
+    if(r.flag) box.placeholder = "本关 flag：" + r.flag;
+    if(r.flag){
+      box.type = "text"; box.value = r.flag; box.readOnly = true;
+    }
+    await loadState(); S.level = await api("/api/level/" + S.cur); renderTab();
   } else {
     toast("不通过：" + (r.message || ""), "bad");
     if(r.assist_hint){
@@ -740,19 +750,6 @@ async function nextAssist(){
   if(r.ok) toast("辅助提示 " + r.n + "：" + r.text, "ok");
   else toast(r.message || "辅助提示已全部给出");
   S.level = await api("/api/level/" + S.cur); renderTab();
-}
-async function sendReq(){
-  const port = Number($("pp").value), method = $("pm").value, path = $("ppath").value || "/";
-  const body = $("pbody").value, auth = $("pauth").value.trim();
-  const headers = {};
-  if(body.trim()) headers["Content-Type"] = "application/json";
-  if(auth) headers["Authorization"] = auth;
-  const out = $("pres"); out.style.display = "block"; out.textContent = "请求中…";
-  try{
-    const r = await post("/api/proxy", {level: S.cur, port, method, path, headers, body});
-    out.textContent = `HTTP ${r.status}\n\n` + (r.body || "");
-    loadEvents();
-  }catch(e){ out.textContent = "请求失败：" + e.message; }
 }
 async function loadEvents(){
   if(!$("events")) return;

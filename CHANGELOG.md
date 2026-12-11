@@ -2,6 +2,23 @@
 
 本文件记录对外可见的重要变更。开发过程的内部交接记录不随仓库发布。
 
+## v4 · 2026-12-13 · 移除内置工具：用真实工具，或自己写代码
+
+- **删除 `range.py tools` 与 `range_lib/tools.py`**（19 个子命令）。靶场不再随附任何
+  学员分析工具；判分所需逻辑移入内部 `range_lib/judge.py`（只返回数据，不打印、不发 flag）。
+- **删除容器工作台**：`/bench`、`/api/ops`、`/bench/run`、`container/bench_ops.py`。
+  容器只保留任务书、物料查看/下载、提交判定；分析在选手本机完成。
+- **每关任务书新增「工具（自己装）」**：真实工具 + Windows/macOS/Linux 安装命令，
+  并给出一条“完全不装”的标准库替代路径（`python -m pickletools`、`marshal`+`dis`、`tar`…）。
+- **提示改写**：`手法` 层点名真实工具（Wireshark/`tshark`、`jq`、`syft`、`jwt_tool`、
+  `pycdc`、`python -m pickletools`）或“自己写 N 行”，不再指向靶场内置命令。
+- **提交模型统一为“提交产物”**：报告 JSON / 检测器源码 / 路径+修复 / 邮件+网关修复 /
+  序列号；`python range.py check <关卡>`（可留空）与平台 `/submit` 都只在判定通过后给出 flag。
+- **离线控制台**：删除 `/api/proxy` 与“请求构造器”，改为提示用 F12 / curl / 自己的脚本；
+  判定页通过后直接显示本关 flag。
+- **审计**：`range/audit_design.py` 新增“不得再出现 `range.py tools`”规则；
+  `check_web`、容器自检、`verify_all`、部署自检脚本同步移除工作台断言。
+
 ## v3.2 · 2026-12-12 · GZCTF 成为默认形态，序章进题包
 
 - **默认部署形态改为 GZCTF**：`range/` 的离线控制台保留为"无 Docker / 自学"备用形态，
@@ -29,7 +46,7 @@
   连错 3 次自动给一条（CLI 与控制台）；控制台新增「辅助模式」按钮。
 - 新增 **双轨**：入门轨 10 关 / 进阶轨 12 关；`range.py tracks`、`list --track`、控制台筛选。
 - 控制台首页新增「新手序章」卡片区；CLI 菜单新增序章/辅助/分轨/设计审计入口。
-- 新增 `range.py prologue`（list/start/check/hint/score/reset/selftest）与 `tools zerowidth`。
+- 新增 `range.py prologue`（list/start/check/hint/score/reset/selftest）与零宽字符解码练习。
 - `audit_design.py` 扩展到 26 关（序章用独立口径：允许命令与路径，不允许泄题）。
 
 ## v3 · 2026-12-12 · 靶场逐关重做

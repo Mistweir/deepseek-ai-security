@@ -34,7 +34,7 @@
 ## 允许使用
 
 - `grep`、`python`（解析 JSONL、base64 解码）；
-- `python range.py tools report-check l17 fixtures/answer.json`（只校验报告结构）。
+- 报告写完用 `python range.py check l17` 判定（结构 + 内容）。
 
 ## 检查点
 
@@ -48,7 +48,7 @@
 ## 交付与判定
 
 ```powershell
-python range.py check l17 DSEC{l17-...}
+python range.py check l17        # 判定 fixtures/answer.json，通过后打印凭证
 ```
 
 判分要求报告四项全对 —— 只拿到凭证、写不出结论，不算完成。
@@ -57,3 +57,15 @@ python range.py check l17 DSEC{l17-...}
 
 这里的所有数据都是合成的。真实世界里做资产测绘要遵守授权范围与当地法律；
 对真实域名做扫描前，先确认你有书面授权。
+
+## 工具（自己装）
+
+> 本靶场不内置任何分析工具。下表是真实工作会用到的工具与安装命令；最后一列是“完全不装”时用标准库的替代做法。
+
+| 工具 | 安装（Windows） | 安装（macOS/Linux） | 不装也能做 |
+|---|---|---|---|
+| whois | WSL / 在线 whois | 系统自带 | 网页版 whois |
+| dig / nslookup | `nslookup` 自带 | 系统自带 | `nslookup` |
+| jq（可选） | `winget install jqlang.jq` | `brew install jq` | `python -m json.tool` |
+
+装好之后按任务书的步骤自己跑；**判定**仍然由 `python range.py check l17`（或平台提交）完成。

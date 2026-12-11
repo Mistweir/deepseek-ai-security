@@ -27,7 +27,7 @@ META = {
     "objective": "在一组审计记录里找出被复用的 nonce，写出一段恢复程序，解出被加密的机密。",
     "teach": "学会用“已知明文 + 相同密钥流”还原密文，并把一次解法写成可复用的程序。",
     "skills": ["流密码结构", "nonce/IV 重用", "已知明文攻击", "密钥管理", "写通用攻击脚本"],
-    "tools": ["python bytes / XOR", "python range.py tools xor-hex", "自己写 recover()"],
+    "tools": ["python bytes / XOR（自己写）", "xxd（查看原始字节）", "CyberChef（XOR Brute Force）"],
     "steps": [
         {"id": "cp1", "name": "把记录按 nonce 分组，找出被复用的那一对",
          "done": "你能说出为什么是这一对（另一对也复用了，但你没有它的明文）"},

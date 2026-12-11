@@ -49,6 +49,11 @@ python verify_import.py --password "<你设的密码>" --enable --publish
 > 逐项验证"物料不含明文 flag / 做对才给 flag"。
 > 平台侧编排与"无 Docker 的本机部署"备选路径见 [`gzctf/README.md`](gzctf/README.md)。
 
+> **工具：靶场不内置。** 容器页面只提供任务书、物料查看/下载与提交判定；请把物料下载到
+> 自己机器，用真实工具（Wireshark / `tshark`、`jq`、`python -m pickletools`、`syft`、
+> `jwt_tool`、`pycdc` …）或按题面补完代码来分析。每关任务书都列了安装命令，
+> 并给出一条"完全不装"的标准库替代路径。
+
 ### 备用形态：离线自学（无需 Docker / 无需联网）
 
 ```powershell

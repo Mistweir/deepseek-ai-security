@@ -7,11 +7,10 @@
   python range.py list                  关卡列表
   python range.py start <关卡> [--force]  进入关卡（必要时启动本地靶标服务）
   python range.py hint <关卡> [序号]      看提示（有扣分）
-  python range.py check <关卡> <flag>    提交 flag 判定
+  python range.py check <关卡> [答案]     提交判定（产物关先写产物，再不带参数 check）
   python range.py status                进度与得分
   python range.py stop [关卡|all]        停止服务
   python range.py reset <关卡>           重置关卡状态与物料
-  python range.py tools <工具> ...       配套工具（见 tools --help）
   python range.py selftest              一键跑通全部关卡（教师自检）
 """
 from __future__ import annotations
@@ -257,8 +256,8 @@ def cmd_hint(args):
 # ---------------------------------------------------------------- check
 
 def cmd_check(args):
-    if len(args) < 2:
-        core.err("用法：range.py check <关卡> <flag 或答案>")
+    if not args:
+        core.err("用法：range.py check <关卡> [flag 或答案]（产物关先写产物，再不带答案）")
         return 2
     level = core.find_level(args[0])
     if not level:
@@ -284,6 +283,9 @@ def cmd_check(args):
         gain = max(0, level.points - 5 * int(ctx.ls.get("hints", 0)))
         ctx.stop_all()
         core.ok(core.c("通过！", "green", "bold") + f" {msg}")
+        print()
+        print(core.c("  本关 flag：", "green", "bold") + core.c(ctx.flag, "yellow", "bold"))
+        print()
         core.ok(f"本关得分 {gain}/{level.points}（提示 {int(ctx.ls.get('hints', 0))} 条）")
         _print_debrief(level)
         levels = _levels()
@@ -744,11 +746,6 @@ COMMANDS = {
 }
 
 
-def cmd_tools(args):
-    from range_lib import tools
-    return tools.main(args)
-
-
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv:
@@ -758,12 +755,10 @@ def main(argv=None):
         print(__doc__)
         return 0
     name = argv[0]
-    if name == "tools":
-        return cmd_tools(argv[1:])
     fn = COMMANDS.get(name)
     if not fn:
         core.err(f"未知命令：{name}")
-        print("可用：" + ", ".join(sorted(set(COMMANDS))) + ", tools")
+        print("可用：" + ", ".join(sorted(set(COMMANDS))))
         return 2
     try:
         return fn(argv[1:]) or 0

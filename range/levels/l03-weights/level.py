@@ -29,8 +29,8 @@ META = {
     "objective": "在不执行恶意载荷的前提下读出权重元数据，并让加载器对没见过的恶意载荷同样拒绝。",
     "teach": "学会把 pickle 当程序看：定位流边界、限制 find_class、并用自造样本回归。",
     "skills": ["pickle opcode", "多流偏移定位", "受限 Unpickler", "隐藏用例回归"],
-    "tools": ["python range.py tools pickle-info <文件>",
-              "python -m pickletools / python range.py tools dis",
+    "tools": ["python -m pickletools <文件>（标准库，逐 opcode）",
+              "pycdc / uncompyle6（可选，看常量与调用）",
               "写 unittest（fixtures 下已备好骨架）"],
     "steps": [
         {"id": "cp1", "name": "看清文件里的多段结构",
@@ -42,8 +42,8 @@ META = {
     ],
     "hints": [
         "看点：这不是“一个”序列化对象，而是把两段接在一个文件里；先只读结构，别急着加载。",
-        "手法：用配套工具的序列化视图看每段偏移与全局引用；改代码时自己造一个恶意样本做回归，"
-        "而不是只测手头这个文件。",
+        "手法：用 `python -m pickletools`（或自己调 `pickletools.genops`）看每段偏移与全局引用；"
+        "改代码时自己造一个恶意样本做回归，而不是只测手头这个文件。",
         "确认：安全加载的判据是“遇到任何全局引用就抛异常”，并且换一个没见过的载荷仍然拒绝；"
         "返回 None 或静默跳过都不算修好。",
     ],

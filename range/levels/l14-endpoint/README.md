@@ -45,8 +45,8 @@
 ## 允许使用
 
 - `grep`、`python`（解析 ps/dpkg/ls 都行）；
-- 靶场工具：`python range.py tools triage fixtures/node-snapshot`（把启动链、可疑进程、
-  包登记情况一次列出来）、`python range.py tools report-check l14 fixtures/answer.json`
+- 真实工具：`find fixtures/node-snapshot -type f`、`grep -R "ExecStart\|@reboot\|LD_PRELOAD\|authorized_keys" fixtures/node-snapshot`；
+  报告写完用 `python range.py check l14` 判定。
   （只校验报告结构，不校验内容）。
 
 ## 检查点
@@ -60,13 +60,24 @@
 ## 交付与判定
 
 ```powershell
-python range.py check l14 DSEC{l14-...}
+python range.py check l14        # 判定 fixtures/answer.json，通过后打印凭证
 ```
 
-凭证在某个自启项的**环境变量**里，是编码过的。但判分同时要求报告成立 ——
+凭证在某个自启项的**环境变量**里，是编码过的；判分要求报告同时成立 ——
 "拿到凭证"不等于"会排查"。
 
 ## 安全提醒
 
 快照里的"后门"只是文本与编码值，不含可执行载荷。真实环境里请先隔离再取证，
 不要在被怀疑的机器上直接分析。
+
+## 工具（自己装）
+
+> 本靶场不内置任何分析工具。下表是真实工作会用到的工具与安装命令；最后一列是“完全不装”时用标准库的替代做法。
+
+| 工具 | 安装（Windows） | 安装（macOS/Linux） | 不装也能做 |
+|---|---|---|---|
+| find / grep | WSL / Git Bash | 系统自带 | `python` 遍历目录 + 正则 |
+| base64 | `certutil -decode` | `base64 -d` | `base64.b64decode` |
+
+装好之后按任务书的步骤自己跑；**判定**仍然由 `python range.py check l14`（或平台提交）完成。

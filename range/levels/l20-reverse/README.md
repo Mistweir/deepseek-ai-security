@@ -35,7 +35,7 @@ python fixtures\license_check.pyc ACME-xxxx-xxxx
 
 ## 允许使用
 
-- `python range.py tools dis fixtures/license_check.pyc`（递归反汇编 + 常量）；
+- `pycdc fixtures/license_check.pyc`（自己编译）或用 `python -c` 里的 `marshal`+`dis`（递归反汇编 + 常量）；
 - `python -c` 自己 `marshal.loads` 读 code 对象；
 - 任何反汇编器。
 
@@ -59,3 +59,14 @@ python range.py check l20 ACME-...-....
 ## 安全提醒
 
 客户端校验必可绕过 —— 本关不是教你破解商业软件，而是让你理解"为什么许可要在服务端"。
+
+## 工具（自己装）
+
+> 本靶场不内置任何分析工具。下表是真实工作会用到的工具与安装命令；最后一列是“完全不装”时用标准库的替代做法。
+
+| 工具 | 安装（Windows） | 安装（macOS/Linux） | 不装也能做 |
+|---|---|---|---|
+| pycdc（可选，需编译） | 源码编译（cmake） | `brew install pycdc` 或源码 | `marshal` + `dis` 自己写 |
+| xxd | `certutil -encodehex` | 系统自带 | `python -c` 读字节 |
+
+装好之后按任务书的步骤自己跑；**判定**仍然由 `python range.py check l20`（或平台提交）完成。

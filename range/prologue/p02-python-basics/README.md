@@ -99,3 +99,14 @@ python range.py prologue check p02 DSEC{...}
   一次只改一处。
 
 > 下一关 p03：换战场，不写代码，用浏览器把网页"看穿"。
+
+## 工具（自己装）
+
+> 本靶场不内置任何分析工具。下表是真实工作会用到的工具与安装命令；最后一列是“完全不装”时用标准库的替代做法。
+
+| 工具 | 安装（Windows） | 安装（macOS/Linux） | 不装也能做 |
+|---|---|---|---|
+| Python 3 | python.org 安装包 | 系统自带/brew | 本来就是写代码 |
+| 编辑器（VS Code 等） | `winget install Microsoft.VisualStudioCode` | `brew install --cask visual-studio-code` | 记事本也能写 |
+
+装好之后按任务书的步骤自己跑；**判定**仍然由 `python range.py check p02`（或平台提交）完成。

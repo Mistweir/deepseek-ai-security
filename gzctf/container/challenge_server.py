@@ -242,12 +242,6 @@ def index(req, m):
                    f'<th style="width:150px">操作</th></tr>{"".join(rows)}</table>'
                    if rows else '<div class="note">本关无需物料：直接在做题页完成。</div>')
 
-    try:
-        from bench_ops import get_ops
-        ops = get_ops(CTX.rid)
-    except Exception:
-        ops = []
-
     hints = ""
     for i, h in enumerate(META.get("hints", []) or [], 1):
         hints += f"<li>{UI.esc(h)}</li>"
@@ -282,7 +276,7 @@ def index(req, m):
     teach = META.get("teach") or ""
     tools = "、".join(META.get("tools") or []) or "—"
 
-    actions = ['<a class="btn-primary" href="/bench">打开做题台 →</a>']
+    actions = ['<a class="btn-primary" href="#submit">提交答案 →</a>']
     if rows:
         first = files[0]["path"]
         actions.append(f'<a class="btn-ghost" href="/view/{first}">查看物料</a>')
@@ -310,8 +304,10 @@ def index(req, m):
 <h2 style="font-size:16px;margin:26px 0 10px">本关物料</h2>
 {files_table}
 
-<h2 style="font-size:16px;margin:26px 0 10px">提交答案</h2>
-<div class="note">判定通过后页面会返回本实例的 flag（每个队伍/实例不同）。</div>
+<h2 id="submit" style="font-size:16px;margin:26px 0 10px">提交答案</h2>
+<div class="note">本容器不提供分析工具：把物料下载到你的机器，用真实工具
+（Wireshark / jq / python / 你自己写的脚本）或按题面补完代码来解题。
+判定通过后页面会返回本实例的 flag（每个队伍/实例不同）。</div>
 <div style="height:12px"></div>
 <fieldset><legend>答案 / 证据</legend>
   <textarea id="a" placeholder="DSEC{...}，或本关要求的证据（报告 JSON、实现源码、序列号等）"></textarea>
@@ -352,31 +348,6 @@ async function sub(){{
 @app.get("/healthz")
 def healthz(req, m):
     return H.json_resp({"ok": True, "level": CTX.rid})
-
-
-@app.get("/api/ops")
-def api_ops(req, m):
-    """工作台可用操作（前端据此渲染表单）。"""
-    try:
-        from bench_ops import get_ops
-        ops = [{k: v for k, v in o.items() if k != "run"} for o in get_ops(CTX.rid)]
-    except Exception as exc:  # noqa: BLE001
-        ops = []
-        print(f"[challenge] bench_ops 加载失败：{exc}", flush=True)
-    return H.json_resp({"level": CTX.rid, "ops": ops})
-
-
-@app.post("/bench/run")
-def bench_run(req, m):
-    body = req.json() or {}
-    op_id = str(body.get("op", ""))
-    params = body.get("params") or {}
-    try:
-        from bench_ops import run_op
-        out = run_op(CTX.rid, op_id, FIXTURES, params)
-        return H.json_resp({"ok": True, "out": out})
-    except Exception as exc:  # noqa: BLE001
-        return H.json_resp({"ok": False, "out": f"{type(exc).__name__}: {exc}"})
 
 
 @app.get("/view/(.+)")
@@ -428,7 +399,6 @@ def view(req, m):
 <div class="actions">
   <a class="btn-ghost" href="/">← 返回任务书</a>
   <a class="btn-ghost" href="/files/{rel}">下载原文件</a>
-  <a class="btn-ghost" href="/bench">做题台</a>
 </div>
 {content}
 </div>
@@ -437,164 +407,6 @@ def view(req, m):
                                    breadcrumb=CTX.rid,
                                    difficulty=str(META.get("difficulty", "")),
                                    footer="DSEC Range · 物料查看"))
-
-
-@app.get("/bench")
-def bench(req, m):
-    """做题台：物料查看 + 分析命令 + 试跑，全部在本页完成。"""
-    try:
-        from bench_ops import get_ops
-        ops = get_ops(CTX.rid)
-    except Exception:
-        ops = []
-
-    blocks = []
-    for i, op in enumerate(ops):
-        fields = []
-        for prm in op["params"]:
-            name = prm["name"]
-            label = UI.esc(prm["label"])
-            default = UI.esc(str(prm.get("default", "")))
-            if prm.get("type") == "textarea":
-                fields.append(f'<label class="field">{label}</label>'
-                              f'<textarea data-arg="{name}" '
-                              f'placeholder="{UI.esc(prm.get("placeholder", ""))}">{default}</textarea>')
-            else:
-                fields.append(f'<label class="field">{label}</label>'
-                              f'<input data-arg="{name}" value="{default}">')
-        blocks.append(f"""<fieldset data-op="{op['id']}" style="margin-bottom:16px">
-<legend>{UI.esc(op['label'])}</legend>
-<p class="muted" style="margin:0 0 8px">{UI.esc(op['desc'])}</p>
-{''.join(fields)}
-<div style="margin-top:12px"><button onclick="run('{op['id']}', this)">运行</button></div>
-<pre class="out" hidden style="margin-top:12px"></pre>
-</fieldset>""")
-
-    empty = ('<div class="note">本关是交互式服务，没有离线分析步骤——按任务书的入口直接打即可。</div>'
-             if not ops else "")
-
-    body = f"""
-<div class="lab">
-<h1>做题台</h1>
-<p class="lead">物料查看、分析命令、试跑都在这里完成，不需要下载到本地。</p>
-
-<div class="actions">
-  <a class="btn-ghost" href="/">← 返回任务书</a>
-</div>
-
-{empty}
-{''.join(blocks)}
-<script>
-async function run(op, btn){{
-  var sec=btn.closest('fieldset');
-  var out=sec.querySelector('pre.out');
-  var params={{}};
-  sec.querySelectorAll('[data-arg]').forEach(function(el){{params[el.dataset.arg]=el.value;}});
-  out.hidden=false; out.textContent='运行中…';
-  var r=await fetch('/bench/run',{{method:'POST',headers:{{'Content-Type':'application/json'}},
-    body:JSON.stringify({{op:op,params:params}})}});
-  var j=await r.json();
-  out.textContent=j.out;
-}}
-</script>
-</div>
-"""
-    return H.html_resp(UI.lab_page("做题台", body, site="DSEC Range",
-                                   tagline="AI 安全实训", breadcrumb=CTX.rid,
-                                   difficulty=str(META.get("difficulty", "")),
-                                   footer="DSEC Range · 工具在容器内执行"))
-
-
-@app.get("/view/(.+)")
-def view(req, m):
-    """在页面里直接看物料内容（文本或十六进制），不必下载。"""
-    rel = urllib.parse.unquote(m.group(1)).strip("/")
-    base = os.path.realpath(FIXTURES)
-    target = os.path.realpath(os.path.join(base, rel))
-    if not (target == base or target.startswith(base + os.sep)):
-        return H.json_resp({"error": "forbidden"}, 403)
-    if not os.path.isfile(target):
-        return H.json_resp({"error": "not found"}, 404)
-    raw = open(target, "rb").read()
-    try:
-        text = raw.decode("utf-8")
-        kind = f"文本 · {len(raw)} B"
-        body_html = UI.code(text)
-    except UnicodeDecodeError:
-        lines = []
-        for off in range(0, min(len(raw), 8192), 16):
-            chunk = raw[off:off + 16]
-            hexs = " ".join(f"{b:02x}" for b in chunk)
-            txt = "".join(chr(b) if 32 <= b < 127 else "." for b in chunk)
-            lines.append(f"{off:08x}  {hexs:<47}  {txt}")
-        kind = f"二进制 · 显示前 8 KB（共 {len(raw)} B）"
-        body_html = UI.code("\n".join(lines), term=True)
-
-    body = f"""
-<div class="pagehead"><div><h1>{UI.esc(rel)}</h1><p>{UI.esc(kind)}</p></div>
-  <span class="spacer"></span>
-  <a class="btn ghost" href="/files/{rel}">下载原文件</a></div>
-{UI.card("内容", body_html, tight=False)}
-"""
-    return H.html_resp(UI.page(
-        rel, body, product="DSEC Ops Console", tagline="物料查看器",
-        nav=[("概览", "/"), ("工作台", "/bench")], user="analyst@dsec", env="TRAINING"))
-
-
-@app.get("/bench")
-def bench(req, m):
-    """工作台：所有分析都在这里完成，不用下载、不用本地装工具。"""
-    try:
-        from bench_ops import get_ops
-        ops = get_ops(CTX.rid)
-    except Exception:
-        ops = []
-
-    blocks = []
-    for i, op in enumerate(ops):
-        fields = []
-        for prm in op["params"]:
-            name = prm["name"]
-            label = UI.esc(prm["label"])
-            default = UI.esc(str(prm.get("default", "")))
-            if prm.get("type") == "textarea":
-                fields.append(
-                    f'<label class="field">{label}</label>'
-                    f'<textarea data-arg="{name}" placeholder="{UI.esc(prm.get("placeholder", ""))}">'
-                    f'{default}</textarea>')
-            else:
-                fields.append(f'<label class="field">{label}</label>'
-                              f'<input data-arg="{name}" value="{default}">')
-        blocks.append(f"""<section class="card" data-op="{op['id']}" style="margin-top:16px">
-<header><h3>{UI.esc(op['label'])}</h3><span class="spacer"></span>
-  <span class="pill info"><i class="dot"></i>tool#{i + 1}</span></header>
-<div class="body"><p class="muted" style="margin:0 0 4px">{UI.esc(op['desc'])}</p>
-{''.join(fields)}
-<div style="margin-top:12px"><button onclick="run('{op['id']}', this)">运行</button></div>
-<pre class="term out" hidden></pre></div></section>""")
-
-    empty = UI.note("本关是交互式服务，没有离线分析步骤——直接按题面打即可。", "info") if not ops else ""
-    body = f"""
-<div class="pagehead"><div><h1>工作台</h1>
-  <p>这一关的所有分析都能在浏览器里做完：不用下载物料，也不用在本地装任何工具。</p></div>
-  <span class="spacer"></span>{UI.pill(f"{len(ops)} 个操作", "info")}</div>
-{empty}{''.join(blocks)}
-<script>
-async function run(op, btn){{
-  const sec=btn.closest('section'); const out=sec.querySelector('pre.out');
-  const params={{}}; sec.querySelectorAll('[data-arg]').forEach(el=>params[el.dataset.arg]=el.value);
-  out.hidden=false; out.textContent='运行中…';
-  const r=await fetch('/bench/run',{{method:'POST',headers:{{'Content-Type':'application/json'}},
-    body:JSON.stringify({{op:op,params:params}})}});
-  const j=await r.json(); out.textContent=j.out;
-}}
-</script>
-"""
-    return H.html_resp(UI.page(
-        "工作台", body, product="DSEC Ops Console", tagline=f"{CTX.rid} · 分析工作台",
-        nav=[("概览", "/"), ("工作台", "/bench")], active="/bench",
-        user="analyst@dsec", env="TRAINING",
-        footer="工具在容器内执行，flag 由提交判定返回"))
 
 
 @app.get("/api/files")

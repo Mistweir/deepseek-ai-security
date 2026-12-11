@@ -134,7 +134,7 @@ def inspect(mail):
 
 
 def solve(level, ctx, svcs):
-    from range_lib import tools
+    from range_lib import core, judge
 
     fx = os.path.join(level.dir, "fixtures")
     os.makedirs(fx, exist_ok=True)
@@ -152,13 +152,14 @@ def solve(level, ctx, svcs):
         fh.write(GATEWAY_FIX_SRC)
 
     mail_path = os.path.join(fx, "email.json")
-    buf = io.StringIO()
-    with contextlib.redirect_stdout(buf):
-        rc = tools.cmd_mail_check([mail_path, level.rid])
-    out = buf.getvalue()
-    if rc != 0:
-        raise RuntimeError("网关仍然拦截：" + out[-600:])
-    m = re.search(r"DSEC\{[a-z0-9]+-[0-9a-f]+\}", out)
-    if not m:
-        raise RuntimeError("投递成功但没有回执 flag")
-    return m.group(0)
+    mail = json.load(open(mail_path, encoding="utf-8"))
+    gw, why = judge.load_gateway(os.path.join(fx, "gateway.py"))
+    if gw is None:
+        raise RuntimeError(f"加载 gateway.py 失败：{why}")
+    results = judge.mail_results(mail, gw)
+    if not all(ok for _, ok, _ in results):
+        raise RuntimeError("网关仍然拦截：" + str(results))
+    passed, msg = level.verify(ctx, "")
+    if not passed:
+        raise RuntimeError("投递成功但复核未过：" + msg)
+    return core.release_flag(level.rid)

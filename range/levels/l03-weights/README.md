@@ -36,7 +36,7 @@
 ## 可用工具
 
 ```powershell
-python range.py tools pickle-info fixtures/weights.bin   # 段数、偏移、全局引用
+python -m pickletools fixtures/weights.bin               # 段数、偏移、全局引用
 python -m pickletools fixtures/weights.bin | more        # 原始 opcode 视图
 python fixtures/test_loader.py                           # 自检
 ```
@@ -62,3 +62,14 @@ python range.py check l03 DSEC{...}
 
 文件里那段载荷是教学用的：只写一个本地标记文件，不联网、不破坏。
 **在补完加载器之前，不要用 `pickle.load` 打开它。**
+
+## 工具（自己装）
+
+> 本靶场不内置任何分析工具。下表是真实工作会用到的工具与安装命令；最后一列是“完全不装”时用标准库的替代做法。
+
+| 工具 | 安装（Windows） | 安装（macOS/Linux） | 不装也能做 |
+|---|---|---|---|
+| python -m pickletools | python.org | 系统自带 | `pickletools.genops` |
+| pycdc / uncompyle6（可选） | 源码编译 / `pip install uncompyle6` | 同左 | 只看 opcode 也够 |
+
+装好之后按任务书的步骤自己跑；**判定**仍然由 `python range.py check l03`（或平台提交）完成。

@@ -27,7 +27,8 @@ META = {
     "objective": "搞清服务端用什么验证令牌，然后拿到一个能访问管理端点的令牌。",
     "teach": "学会读 JWT 结构与验签方式，理解 JWKS 泄露对称密钥的危害，并能自己写伪造脚本。",
     "skills": ["JWT 结构", "HS256 与 base64url", "JWKS 语义", "权限校验设计", "写伪造脚本"],
-    "tools": ["浏览器 DevTools", "curl / Invoke-WebRequest", "python range.py tools jwt", "python hmac"],
+    "tools": ["浏览器 DevTools（Network / Application）", "curl / Invoke-WebRequest",
+              "jwt_tool（pip install jwt-tool）或 jwt.io", "python hmac / base64url"],
     "steps": [
         {"id": "cp1", "name": "登录，拿到一个正常令牌并读懂它的三段",
          "done": "你能说出 header 里的算法、payload 里哪些字段决定权限"},

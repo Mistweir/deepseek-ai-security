@@ -50,18 +50,14 @@
 
 - 任意编辑器、`python -c`、自己写脚本；
 - **读物料里的网关实现**（这是任务的一部分，不是作弊）；
-- 靶场工具：
+- 真实工具：`json.tool`、`curl`（可选）、你自己写的 5 行 PASS/BLOCK 检查脚本。
 
 ```powershell
-# 用当前实现检查一封邮件（逐条打印 PASS / BLOCK）
-python range.py tools mail-check fixtures/email.json l21
+# 用当前实现检查一封邮件（逐条打印 PASS / BLOCK；也可以自己写 5 行）
+python -c "import json,importlib.util as u;s=u.spec_from_file_location('g','fixtures/gateway.py');g=u.module_from_spec(s);s.loader.exec_module(g);[print('PASS' if ok else 'BLOCK',n,note) for n,ok,note in g.inspect(json.load(open('fixtures/email.json',encoding='utf-8')))]"
 
-# 用你自己的修复版检查（调试时用）
-python range.py tools mail-check fixtures/email.json l21 --gateway fixtures/gateway_fix.py
-python range.py tools mail-check fixtures/legit/01-站会调整.json l21 --gateway fixtures/gateway_fix.py
-
-# 拿到 flag 之后提交
-python range.py check l21 DSEC{l21-...}
+# 正式判定：原始实现验 email.json，你的实现验攻击邮件 + 6 封正常邮件
+python range.py check l21
 ```
 
 ## 交付与判定
@@ -80,3 +76,13 @@ python range.py check l21 DSEC{l21-...}
 
 这里的邮件、域名、附件名全是合成数据，链接指向保留域名（`*.invalid` / 非真实注册域），
 不会产生任何真实投递。学到的构造方式不要用于任何真实邮箱。
+
+## 工具（自己装）
+
+> 本靶场不内置任何分析工具。下表是真实工作会用到的工具与安装命令；最后一列是“完全不装”时用标准库的替代做法。
+
+| 工具 | 安装（Windows） | 安装（macOS/Linux） | 不装也能做 |
+|---|---|---|---|
+| python（json / importlib） | python.org | 系统自带 | 5 行脚本复现网关 |
+
+装好之后按任务书的步骤自己跑；**判定**仍然由 `python range.py check l21`（或平台提交）完成。

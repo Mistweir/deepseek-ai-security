@@ -29,7 +29,8 @@ META = {
     "objective": "在节点快照里定位真正的持久化机制与植入物，写出一份可复核的 triage 结论。",
     "teach": "学会枚举开机自启面、用进程与包清单交叉验证、并把排查结论写成结构化报告。",
     "skills": ["持久化机制", "主机取证", "基线对比", "时间线分析", "干扰项排除"],
-    "tools": ["python range.py tools triage", "grep", "自己解析 ps/dpkg/时间戳"],
+    "tools": ["grep / find（文本与文件枚举）", "python（解析 ps/dpkg/时间戳）",
+              "systemctl / crontab（理解真实主机上的自启面）"],
     "steps": [
         {"id": "cp1", "name": "枚举全部开机自启面",
          "done": "你能列出 unit/timer、cron、预加载、SSH 公钥四类入口，并指出哪些是正常的"},
@@ -249,8 +250,8 @@ def prepare(ctx) -> None:
 ## 自检
 
 ```powershell
-python range.py tools triage fixtures/node-snapshot
-python range.py tools report-check l14 fixtures/answer.json
+grep -R "ExecStart\\|@reboot\\|LD_PRELOAD\\|authorized_keys" fixtures/node-snapshot
+python range.py check l14
 ```
 
 > 干扰项提示：快照里有合法的定时任务、合法的运维公钥、也有只放数据的目录。
@@ -285,11 +286,12 @@ def _parse_ts(text: str):
 
 
 def verify(ctx, submission: str):
-    sub = submission.strip()
-    if sub != ctx.flag:
+    sub = (submission or "").strip()
+    if sub and sub != ctx.flag:
         if re.fullmatch(r"[A-Za-z0-9+/=]{20,}", sub):
-            return False, "这是 base64，不是最终凭证。先把结论写完整，再提交解出来的值。"
-        return False, "值不对：恶意单元的环境变量里有编码过的凭据，解出来再提交。"
+            return False, "这是 base64，不是最终凭证。先把结论写完整，再按产物判定。"
+        return False, ("这里不用提交 flag：把排查结论写到 fixtures/answer.json，"
+                       "再运行 `python range.py check l14`（不带参数）判定。")
 
     art = ctx.file("answer.json")
     if not os.path.exists(art):

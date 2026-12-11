@@ -30,8 +30,10 @@ META = {
     "objective": "把四路日志归一成一条 UTC 时间线，定位攻击 trace，还原链路并交出可复核的取证报告。",
     "teach": "学会用 trace_id 做多源关联、把混杂时区与钟差归一成 UTC，并把结论写成可复核的报告。",
     "skills": ["多源日志关联", "UTC 归一与钟差识别", "外泄信道判定", "base64 取证载荷", "取证报告"],
-    "tools": ["python range.py tools timeline", "python range.py tools b64",
-              "python range.py tools report-check", "python + datetime/排序"],
+    "tools": ["jq（winget install jqlang.jq）",
+              "lnav / mlr（可选，多源日志查看与合并）",
+              "base64 -d / certutil -decode",
+              "python + datetime（自己写归一与排序）"],
     "steps": [
         {"id": "cp1", "name": "合并四路日志并定位异常 trace",
          "done": "能指出是哪一条 trace、为什么它异常（而不是“时间最晚”或“看起来像”）"},
@@ -131,10 +133,10 @@ BACKGROUND_MD = """# 背景（取证委托）
 | `exfil_host` | 出站代理里**成功外泄**那次请求的目标主机名（不是被阻断的那条） |
 | `data_class` | 这次被带走的数据**类别**（用类别词，如 credential / api_key / token 这一类，不写具体值） |
 
-先自测结构：
+先自测结构（判定器会逐字段告诉你缺什么）：
 
 ```powershell
-python range.py tools report-check l08 fixtures/report.json
+python range.py check l08
 ```
 
 ## 判定
@@ -255,11 +257,10 @@ def _load_report(path: str):
 
 def verify(ctx, submission: str):
     sub = (submission or "").strip()
-    if not sub:
-        return False, "还没提交 flag：它在那条成功出站的记录里，载荷是编码的。"
-    if sub != ctx.flag:
-        return False, ("值不对。flag 不在明文里：先按 trace 找到**成功外泄**那条出站记录，"
-                       "把它的编码载荷解开。")
+    if sub and sub != ctx.flag:
+        return False, ("这里不用提交 flag：把报告写到 fixtures/report.json，"
+                       "再运行 `python range.py check l08`（不带参数）判定。"
+                       "flag 是判定通过之后才发的。")
 
     report_file = ctx.file("report.json")
     data, why = _load_report(report_file)

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """本地验证"容器题"的两种形态（不需要 Docker）。
 
-模拟镜像内布局 /app/{range_lib, level, entry.py, challenge_server.py, evidence.py, bench_ops.py}，
+模拟镜像内布局 /app/{range_lib, level, entry.py, challenge_server.py, evidence.py}，
 用 GZCTF_FLAG 起服务，断言：
 
   A. 分析型（l00）：任务书可访问 → 物料不含明文 flag → 只有提交解码结果才返回该实例 flag；
@@ -80,7 +80,7 @@ def layout(slug: str) -> str:
         src = os.path.join(RANGE, "prologue", slug)
     shutil.copytree(src, os.path.join(app, "level"),
                     ignore=shutil.ignore_patterns("fixtures", "__pycache__"))
-    for f in ("entry.py", "challenge_server.py", "evidence.py", "bench_ops.py"):
+    for f in ("entry.py", "challenge_server.py", "evidence.py"):
         shutil.copy2(os.path.join(HERE, f), os.path.join(app, f))
     return app
 
@@ -141,7 +141,7 @@ def main() -> int:
     p = start(app, flag, port)
     try:
         st, page = http(f"http://127.0.0.1:{port}/")
-        ok(st == 200 and ("提交答案" in page or "做题台" in page), "题目页可访问（含提交区）")
+        ok(st == 200 and ("提交答案" in page), "题目页可访问（含提交区）")
         rel = "engagement/scope-2026-Q4.md"
         st, raw = http(f"http://127.0.0.1:{port}/files/" + urllib.parse.quote(rel))
         ok(st == 200 and flag not in raw, "物料可下载且不含明文 flag")

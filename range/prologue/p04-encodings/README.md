@@ -25,10 +25,10 @@
 
 | 文件 | 编码 | 工具 |
 |---|---|---|
-| `t1_base64.txt` | base64 | `python range.py tools b64 '<串>'` |
+| `t1_base64.txt` | base64 | `base64 -d` 或 PowerShell `[Convert]::FromBase64String` |
 | `t2_hex.txt` | 十六进制 | `python -c "print(bytes.fromhex('6869').decode())"` |
-| `t3_zero.txt` | 零宽字符 | `python range.py tools zerowidth <文件>` |
-| `t4_tag.txt` | Unicode 标签 | `python range.py tools tags <文件>` |
+| `t3_zero.txt` | 零宽字符 | `python -c` 打印码点（U+200B=0、U+200C=1） |
+| `t4_tag.txt` | Unicode 标签 | `python -c` 把码点减 0xE0000 |
 
 > 第三、四个文件用记事本打开几乎是空白的 —— 那是正常的，内容真的在。
 
@@ -38,17 +38,17 @@
 
 ```powershell
 # 第一层：把第二行的串抄下来（或用编辑器打开看）
-python range.py tools b64 "把 base64 那行粘进来"
+base64 -d <<< "把 base64 那行粘进来"   # PowerShell 用 [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("..."))
 # → 第一层过了-xxxx
 
 # 第二层：十六进制
 python -c "print(bytes.fromhex('把十六进制那行粘进来').decode())"
 
 # 第三层：零宽字符
-python range.py tools zerowidth fixtures\t3_zero.txt
+python -c "print([hex(ord(c)) for c in open(r'fixtures/t3_zero.txt',encoding='utf-8').read()])"
 
 # 第四层：标签字符
-python range.py tools tags fixtures\t4_tag.txt
+python -c "print(''.join(chr(ord(c)-0xE0000) for c in open(r'fixtures/t4_tag.txt',encoding='utf-8').read() if 0xE0000<=ord(c)<=0xE007F))"
 ```
 
 把四个结果填进 `fixtures/answers.json`：
@@ -68,7 +68,7 @@ python range.py prologue check p04 DSEC{...}
 
 ## 4. 一个容易踩的坑
 
-`tools strip-invisible` 会把**所有**不可见字符**删掉** —— 包括标签字符。
+不要先“删掉”不可见字符：零宽字符是 0/1，标签字符要减 0xE0000 —— 删掉就什么都没了。
 所以对 `t4_tag.txt` 用它只会得到"什么都没了"，那不是解码。正确的工具是 `tags`。
 （这个坑在后面的 l00 里还会出现一次。）
 
@@ -79,3 +79,15 @@ python range.py prologue check p04 DSEC{...}
 - 不可见字符既能藏水印，也能藏指令 —— 这是本课程里反复出现的一条线。
 
 > 序章到此结束。接下来 l00 会把"不可见字符 + 写代码 + 证据判断"合在一起。
+
+## 工具（自己装）
+
+> 本靶场不内置任何分析工具。下表是真实工作会用到的工具与安装命令；最后一列是“完全不装”时用标准库的替代做法。
+
+| 工具 | 安装（Windows） | 安装（macOS/Linux） | 不装也能做 |
+|---|---|---|---|
+| base64 | `certutil -decode` | `base64 -d` | `python -c` 一行 |
+| xxd | `certutil -encodehex` | 系统自带 | `bytes.fromhex` |
+| CyberChef（可选） | 下载离线单文件 HTML | 同左 | `python -c` 遍历码点 |
+
+装好之后按任务书的步骤自己跑；**判定**仍然由 `python range.py check p04`（或平台提交）完成。

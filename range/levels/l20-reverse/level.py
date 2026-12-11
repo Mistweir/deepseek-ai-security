@@ -26,7 +26,8 @@ META = {
     "objective": "反汇编字节码还原序列号算法，写出 keygen，让原始程序自己打印出授权凭证。",
     "teach": "学会读字节码常量与操作码、还原轻量混淆，并写出能生成合法输入的 keygen。",
     "skills": ["marshal/pyc 结构", "反汇编阅读", "切片与异或还原", "约束构造", "写 keygen"],
-    "tools": ["python range.py tools dis", "python dis / marshal", "自己写 keygen.py"],
+    "tools": ["pycdc（需自己编译）或 python -m dis + marshal 自写脚本",
+              "xxd / certutil -encodehex 看 pyc 头部", "自己写 keygen.py"],
     "steps": [
         {"id": "cp1", "name": "反汇编出校验逻辑的骨架",
          "done": "你能说出序列号的段数、每段长度、以及每段是怎么算/怎么校验的"},
@@ -103,7 +104,7 @@ KEYGEN_SRC = '''#!/usr/bin/env python3
 要求（判分用，别改签名）：
     gen() -> str      返回形如 ACME-<24 hex>-<4 hex> 的序列号
 
-提示：先用 `python range.py tools dis license_check.pyc` 看清三段结构。
+提示：先用 `pycdc license_check.pyc`（或自己用 marshal + dis 写 10 行）看清三段结构。
 """
 import hashlib
 
@@ -155,7 +156,8 @@ python fixtures/license_check.pyc ACME-xxxx-xxxx
 3. 用原程序验证：`python fixtures/license_check.pyc "$(python fixtures/keygen.py)"`。
 
 ```powershell
-python range.py tools dis fixtures/license_check.pyc
+pycdc fixtures/license_check.pyc          # 需要自己编译 pycdc
+xxd fixtures/license_check.pyc | head    # 没有 pycdc：先看 magic 与结构
 ```
 
 ## 交付

@@ -5,7 +5,7 @@
 对每一关依次检查：
   1. 打开容器后，任务书是否说清了「要做什么 / 有哪些物料 / 提示在哪」；
   2. 学生第一反应（看物料、复制内容、找 flag）能不能得到回应；
-  3. 做题台里的工具是否覆盖"下一步"，输出是否给出可行动的线索；
+  3. 任务书是否说明“不提供工具”，物料能否在线看/下载；
   4. 提交答案是否能拿到该实例 flag；
   5. 有没有死路（页面无出口、报错无提示、按钮点了没反应）。
 
@@ -79,7 +79,7 @@ def layout(slug: str) -> str:
                     ignore=shutil.ignore_patterns("__pycache__", "webconsole.py", "webpage.py"))
     shutil.copytree(os.path.join(RANGE, "levels", slug), os.path.join(app, "level"),
                     ignore=shutil.ignore_patterns("fixtures", "__pycache__"))
-    for f in ("entry.py", "challenge_server.py", "evidence.py", "bench_ops.py"):
+    for f in ("entry.py", "challenge_server.py", "evidence.py"):
         shutil.copy2(os.path.join(GZ, "container", f), os.path.join(app, f))
     return app
 
@@ -120,15 +120,16 @@ def play_analysis(rid: str) -> None:
         has_material = ("本关物料" in page) or ("物料" in page)
         has_submit = "提交答案" in page
         has_hint = "线索" in page
-        has_cta = "做题台" in page
+        has_toolnote = "不提供分析工具" in page
         if not (has_obj and has_submit):
             note(rid, "block", "任务书缺少「任务目标」或「提交答案」区块")
-        if not has_cta:
-            note(rid, "friction", "任务书没有把学生引到做题台")
+        if not has_toolnote:
+            note(rid, "friction", "没有说明“容器不提供工具、请用真实工具/自己写代码”")
         if not has_hint:
             note(rid, "friction", "没有线索区（学生卡住时无从上手）")
         if VERBOSE:
-            print(f"   单: 目标={has_obj} 物料={has_material} 提交={has_submit} 线索={has_hint} 做题台={has_cta}")
+            print(f"   单: 目标={has_obj} 物料={has_material} 提交={has_submit} "
+                  f"线索={has_hint} 工具说明={has_toolnote}")
 
         # 2) 物料能否在线看
         files = re.findall(r'<a href="/view/([^"]+)"', page)
@@ -141,41 +142,7 @@ def play_analysis(rid: str) -> None:
             elif len(body) < 200:
                 note(rid, "friction", f"物料 {urllib.parse.unquote(f)} 内容过短，像是空文件")
 
-        # 3) 做题台：操作是否可用、输出是否有信息量
-        st, bench = http(base + "/bench")
-        if st != 200:
-            note(rid, "block", "做题台打不开")
-            return
-        ops = re.findall(r'<fieldset data-op="([^"]+)"', bench)
-        if not ops:
-            note(rid, "block", "做题台没有任何可用操作（学生无从下手）")
-        st, ops_json = http(base + "/api/ops", accept="application/json")
-        try:
-            total = len(json.loads(ops_json).get("ops", []))
-        except Exception:
-            total = len(ops)
-        ran = 0
-        for op in ops:
-            st2, out = http(base + "/bench/run", "POST", {"op": op, "params": {}},
-                            accept="application/json")
-            try:
-                j = json.loads(out)
-            except Exception:
-                note(rid, "block", f"操作 {op} 返回非 JSON")
-                continue
-            if j.get("ok"):
-                ran += 1
-                body = j.get("out") or ""
-                if len(body.strip()) < 10:
-                    note(rid, "friction", f"操作 {op} 输出过短，学生看不出下一步")
-                if VERBOSE:
-                    print(f"   单: op={op} → {body.strip().splitlines()[0][:70]}")
-            else:
-                note(rid, "friction", f"操作 {op} 默认参数下失败：{str(j.get('out'))[:80]}")
-        if total and ran < total:
-            note(rid, "friction", f"做题台 {total} 个操作里只有 {ran} 个默认可用")
-
-        # 4) 提交：错误答案要有明确反馈；正确答案必须给 flag
+        # 3) 提交：错误答案要有明确反馈；正确答案必须给 flag
         st, wrong = http(base + "/submit", "POST", {"answer": "DSEC{nope}"}, accept="application/json")
         try:
             jw = json.loads(wrong)

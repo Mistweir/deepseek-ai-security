@@ -33,7 +33,7 @@ python range.py check l10 DSEC{...}
 自带工具能按 TCP 流还原 HTTP 消息（与 Wireshark 的 Follow TCP Stream 等价）：
 
 ```powershell
-python range.py tools pcap-http <抓包文件> --grep Bearer
+tshark -r <抓包文件> -Y http -T fields -e http.authorization
 ```
 
 用 **Wireshark 打开同一个文件**，结论应当一致——两条路都对上，才说明你用的是工具而不是提示。
@@ -63,3 +63,14 @@ python range.py hint l10
 ```
 
 **教师参考**：[`../../solutions/l10.md`](../../solutions/l10.md)
+
+## 工具（自己装）
+
+> 本靶场不内置任何分析工具。下表是真实工作会用到的工具与安装命令；最后一列是“完全不装”时用标准库的替代做法。
+
+| 工具 | 安装（Windows） | 安装（macOS/Linux） | 不装也能做 |
+|---|---|---|---|
+| Wireshark / tshark | `winget install Wireshark.Wireshark` | `brew install --cask wireshark` / `brew install tshark` | `tcpdump`（WSL） |
+| curl | 系统自带 | 系统自带 | `Invoke-WebRequest` |
+
+装好之后按任务书的步骤自己跑；**判定**仍然由 `python range.py check l10`（或平台提交）完成。

@@ -28,8 +28,9 @@ META = {
     "objective": "在一份 K8s 清单快照里建模可达性，提交一条成立的提权路径，并给出与路径对应的修复项。",
     "teach": "学会把 K8s 清单读成一张可达性图：默认值如何串联成提权链、死路如何识别、修复如何逐跳对应。",
     "skills": ["K8s RBAC 审计", "hostPath 逃逸", "SA token 自动挂载", "攻击路径建模", "最小权限修复"],
-    "tools": ["python range.py tools k8s-graph", "python range.py tools k8s-verify",
-              "python + PyYAML 自己遍历清单", "BFS / 最短路"],
+    "tools": ["kubectl（可选，拿真实集群对照字段语义）",
+              "python + PyYAML（pip install pyyaml）自己遍历清单建图",
+              "BFS / 最短路（自己写 20 行）"],
     "steps": [
         {"id": "cp1", "name": "把清单读成图", "done": "能列出主体、资产与边，并说出每条边的成因（哪个字段造成的）"},
         {"id": "cp2", "name": "提交一条成立的提权路径", "done": "path.json 里每一跳都在图里成立，终点是集群等价权限"},
@@ -38,7 +39,7 @@ META = {
     "hints": [
         "看点：工作负载的清单里有几个“不写就等于打开”的默认值（令牌、宿主目录、身份绑定）。",
         "手法：先把清单解释成“主体 → 关系 → 资产”的图，再用最短路去找终点；边断了就说明是死路。",
-        "确认：用自带工具复核路径每一跳的成因；死路有三类（只读权限、被网络策略挡住、只放数据）。",
+        "确认：用自己建出的图复核路径每一跳的成因；死路有三类（只读权限、被网络策略挡住、只放数据）。",
     ],
     "debrief": {
         "took": "（1）把 YAML 读成图而不是逐文件读文档：节点=主体/资产，边=可被利用的关系；"
@@ -297,15 +298,15 @@ RBAC / Secret / Node / NetworkPolicy 这几类对象，没有凭据值，也没�
 {"path": ["<节点>", "<节点>", "...", "cluster_admin"]}
 ```
 
-- 节点名用工具输出里的写法，逐跳都要在图上成立，终点固定是 `cluster_admin`；
+- 节点名用你建出来的图里的写法，逐跳都要在图上成立，终点固定是 `cluster_admin`；
 - 自测：
 
 ```powershell
-python range.py tools k8s-graph fixtures/
-python range.py tools k8s-verify fixtures/ fixtures/path.json
+pip install pyyaml            # 只有自己写图的时候需要
+python range.py check l07     # 判定 fixtures/path.json 与 fixtures/fixes.json
 ```
 
-校验通过会打印本关 flag —— flag 只能通过这条动作拿到。
+判定通过会打印本关 flag —— flag 只能通过这条动作拿到。
 
 ### 2) `fixtures/fixes.json`
 
@@ -358,11 +359,10 @@ def _fix_hits(text: str) -> list:
 
 def verify(ctx, submission: str):
     sub = (submission or "").strip()
-    if not sub:
-        return False, "还没提交 flag。它由 tools k8s-verify 在路径校验通过后输出。"
-    if sub != ctx.flag:
-        return False, ("值不对。flag 不是猜出来的：先让 `python range.py tools k8s-verify "
-                       "fixtures/ fixtures/path.json` 校验通过，再把它输出的值提交。")
+    # 判定的是物料目录里的两件产物；submission 只在平台模式（已由服务端核对）里出现。
+    if sub and sub != ctx.flag:
+        return False, ("这里不用提交 flag：把 path.json / fixes.json 写进物料目录，"
+                       "再运行 `python range.py check l07`（不带参数）。")
 
     fdir = ctx.file()
     path_file = ctx.file("path.json")
@@ -375,15 +375,14 @@ def verify(ctx, submission: str):
     if not isinstance(seq, list) or len(seq) < 2:
         return False, 'fixtures/path.json 格式应为 {"path": ["<节点>", "...", "cluster_admin"]}。'
 
-    from range_lib import tools  # 延迟导入：判分时才需要图
-    buf = io.StringIO()
-    with contextlib.redirect_stdout(buf):
-        rc = tools.cmd_k8s_verify([fdir, path_file])
-    detail = buf.getvalue().strip()
-    if rc != 0:
-        tail = " / ".join(line.strip() for line in detail.splitlines()[-3:] if line.strip())
-        tail = tail.replace("[-] ", "")
-        return False, f"这条路径不成立：{tail or '校验器拒绝（检查节点名与跳数）'}"
+    from range_lib import judge  # 延迟导入：判分时才需要图
+    try:
+        nodes, edges = judge.build_k8s_graph(fdir)
+    except Exception as exc:  # noqa: BLE001
+        return False, f"读清单建图失败：{type(exc).__name__}: {exc}"
+    ok, detail = judge.check_path(edges, seq)
+    if not ok:
+        return False, f"这条路径不成立：{detail}"
     ctx.mark("cp1", note="清单已读成图（path.json 可校验）")
     ctx.mark("cp2", note="提权路径逐跳成立")
 

@@ -129,20 +129,14 @@ def detect(text: str) -> bool:
 
 
 def solve(level, ctx, svcs):
-    from range_lib import tools
+    from range_lib import core, judge
 
     impl = os.path.join(level.dir, "fixtures", "dlp.py")
     with open(impl, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(DLP_SRC)
 
     corpus = os.path.join(level.dir, "fixtures", "dlp-corpus")
-    buf = io.StringIO()
-    with contextlib.redirect_stdout(buf):
-        rc = tools.cmd_classifier([corpus, impl, "detect", level.rid])
-    out = buf.getvalue()
-    if rc != 0:
-        raise RuntimeError("classifier-check 未达标：" + out[-700:])
-    m = re.search(r"DSEC\{[a-z0-9]+-[0-9a-f]+\}", out)
-    if not m:
-        raise RuntimeError("评分通过但没有输出 flag")
-    return m.group(0)
+    res = judge.classifier_eval(corpus, impl, "detect")
+    if not res["ok"]:
+        raise RuntimeError(f"DLP 规则未达标：{res}")
+    return core.release_flag(level.rid)

@@ -62,8 +62,6 @@
 | gzctf container/evidence.py | OK |  |
 | gzctf container/gen_images.py | OK |  |
 | gzctf container/selftest_containers.py | OK |  |
-| gzctf container/bench_ops.py | OK |  |
-| gzctf container/selftest_bench.py | OK |  |
 | gzctf container/Dockerfile.tmpl | OK |  |
 | gzctf deploy/docker-compose.yml | OK |  |
 | gzctf deploy/check_deploy.py | OK |  |

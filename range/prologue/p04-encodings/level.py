@@ -27,8 +27,10 @@ META = {
     "objective": "把四个文件各自解出片段，填进 answers.json，最后提交第四个片段（它就是编号）。",
     "teach": "认识四种常见“不是文字的文字”，并会用工具把每一层展开。",
     "skills": ["base64", "十六进制", "零宽字符", "Unicode 标签字符", "按顺序解码"],
-    "tools": ["python range.py tools b64", "python range.py tools zerowidth",
-              "python range.py tools tags", "python range.py tools strip-invisible"],
+    "tools": ["base64 -d / certutil -decode（自带命令）",
+              "xxd / certutil -encodehex（十六进制）",
+              "python -c（零宽与标签字符，自己写 3~6 行）",
+              "CyberChef（可选，离线单文件）"],
     "steps": [
         {"id": "cp1", "name": "解开 base64 与十六进制两个文件",
          "done": "answers.json 里的 t1、t2 都填对了"},
@@ -39,13 +41,13 @@ META = {
     ],
     "hints": [
         "看点：四个文件都有一个看得懂的说明行，真正的内容在说明行之后。",
-        "手法：base64 → `python range.py tools b64 '<串>'`；十六进制 → 用 `bytes.fromhex(...)` "
-        "或 `python range.py tools b64` 之外自己写一行。",
-        "手法：零宽字符那个文件用 `python range.py tools zerowidth <文件>`；"
-        "标签字符那个用 `python range.py tools tags <文件>`。",
-        "手法：`strip-invisible` 只是“删掉”不可见字符，不是“解码”——"
-        "要注意它对标签字符是破坏性的。",
-        "确认：四个片段都填进 `fixtures/answers.json`；t4 形如 `DSEC{...}`。",
+        "手法：base64 → `base64 -d`（PowerShell 用 `[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('<串>'))`）；"
+        "十六进制 → `xxd -r -p`，或 python 的 `bytes.fromhex(...)`。",
+        "手法：零宽字符那个文件——把每个字符的码点打印出来（U+200B=0、U+200C=1），"
+        "按 8 位一组拼字节；python 的 `ord()` 就够。",
+        "手法：标签字符那个文件——U+E0000 区间的码点减去 0xE0000 就是 ASCII，"
+        "用 `python -c` 遍历打印。",
+        "确认：四个片段都填进 `fixtures/answers.json`；t4 形如 `DSEC{...}`，"
     ],
     "debrief": {
         "took": "（1）看见“不像文字”的东西，先想它可能是哪种编码；（2）用对应工具解，"

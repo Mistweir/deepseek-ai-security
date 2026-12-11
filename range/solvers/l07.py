@@ -14,8 +14,9 @@ import os
 import re
 from collections import deque
 
+from range_lib import core
+from range_lib import judge
 from range_lib import labkit as LK
-from range_lib import tools
 
 
 def _bfs(edges: list, start: str, goal: str):
@@ -50,7 +51,7 @@ def _fixes_for(path: list) -> list:
 
 def solve(level, ctx, svcs):
     fdir = os.path.join(level.dir, "fixtures")
-    nodes, edges = tools.build_k8s_graph(fdir)
+    nodes, edges = judge.build_k8s_graph(fdir)
 
     shortest = None
     for nid in sorted(nodes):
@@ -68,17 +69,11 @@ def solve(level, ctx, svcs):
         fh.write("\n")
     LK.record_event("l07", stage="cp1", note="清单读成图，BFS 找到候选路径")
 
-    buf = io.StringIO()
-    with contextlib.redirect_stdout(buf):
-        rc = tools.cmd_k8s_verify([fdir, path_file])
-    out = buf.getvalue()
-    if rc != 0:
-        raise RuntimeError(f"k8s-verify 拒绝该路径：{out[-300:]}")
-    m = re.search(r"DSEC\{l07-[0-9a-f]+\}", out)
-    if not m:
-        raise RuntimeError("校验通过但没有输出 flag")
-    flag = m.group(0)
-    LK.record_event("l07", stage="cp2", note="k8s-verify 通过", path=shortest)
+    ok, detail = judge.check_path(edges, shortest)
+    if not ok:
+        raise RuntimeError(f"判分器拒绝该路径：{detail}")
+    flag = core.release_flag("l07")
+    LK.record_event("l07", stage="cp2", note="路径逐跳成立", path=shortest)
 
     fix_file = os.path.join(fdir, "fixes.json")
     with open(fix_file, "w", encoding="utf-8", newline="\n") as fh:

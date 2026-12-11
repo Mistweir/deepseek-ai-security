@@ -33,9 +33,8 @@ ACME 的推理集群要过一轮准入评审。你拿到的不是线上环境，
 
 ```powershell
 python range.py start l07                                       # 生成物料
-python range.py tools k8s-graph fixtures/                       # 清单 → 节点 + 边（含每条边的成因）
-python range.py tools k8s-verify fixtures/ fixtures/path.json   # 逐跳校验路径，通过则输出 flag
-python range.py tools report-check l07 fixtures/path.json       # 只校验结构
+pip install pyyaml                                              # 只有自己建图时需要
+python range.py check l07                                       # 判定 path.json + fixes.json
 ```
 
 也可以自己用 `python` + `PyYAML` 遍历清单写 BFS —— 工具只是省事，不是必需。
@@ -51,12 +50,22 @@ python range.py tools report-check l07 fixtures/path.json       # 只校验结�
 ## 交付与判定
 
 ```powershell
-python range.py check l07 DSEC{l07-...}
+python range.py check l07        # 判定 path.json + fixes.json，通过后打印 flag
 ```
 
-判定会同时检查：flag 正确 **且** 路径逐跳成立 **且** 修复项类型命中。
-只抄 flag、或者修复写成"加强安全意识"，都不会通过。
+判定会同时检查：路径逐跳成立 **且** 修复项类型命中（不需要提交 flag）。
 
 ## 安全提醒
 
 本关只处理合成清单；清单里的主机名与镜像名都是保留域名，不存在真实目标。
+
+## 工具（自己装）
+
+> 本靶场不内置任何分析工具。下表是真实工作会用到的工具与安装命令；最后一列是“完全不装”时用标准库的替代做法。
+
+| 工具 | 安装（Windows） | 安装（macOS/Linux） | 不装也能做 |
+|---|---|---|---|
+| python + PyYAML | `pip install pyyaml` | `pip install pyyaml` | 只用标准库也能扫（麻烦些） |
+| kubectl（可选） | `winget install Kubernetes.kubectl` | `brew install kubectl` | 读清单即可 |
+
+装好之后按任务书的步骤自己跑；**判定**仍然由 `python range.py check l07`（或平台提交）完成。

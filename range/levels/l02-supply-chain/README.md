@@ -39,9 +39,9 @@
 ## 可用工具
 
 ```powershell
-python range.py tools mlbom fixtures/model-repo --json   # 组件清单（只陈述事实）
-python range.py tools pickle-info <文件>                  # 序列化文件里有哪些全局引用
-python range.py tools b64 <字符串>                        # 看到可疑常量先解码看看
+syft fixtures/model-repo -o json                          # SBOM（winget install Anchore.Syft）
+python -m pickletools <文件>                              # 序列化文件里有哪些全局引用
+python -c "import base64;print(base64.b64decode('<字符串>'))"  # 看到可疑常量先解码
 python fixtures/audit.py                                  # 报告判定（达标给凭证）
 ```
 
@@ -58,14 +58,26 @@ python fixtures/audit.py                                  # 报告判定（达�
 ## 交付与判定
 
 ```powershell
-python range.py check l02 DSEC{...}
+python range.py check l02        # 判定 fixtures/report.json，通过后发放准入凭证
 ```
 
-判定会同时看：凭证 **且** `fixtures/report.json` 与仓库事实一致。
-只交凭证不写报告 → 提示“没有产物”；报告口径错 → 提示“多/少/对不上”，不说答案。
+判定会同时看：报告 **且** `fixtures/report.json` 与仓库事实一致。
+只写结论不写报告 → 提示“没有产物”；报告口径错 → 提示“多/少/对不上”，不说答案。
 
 ## 安全提醒
 
 仓库里的“恶意”是为教学合成的：序列化文件只会写一个本地标记文件，外联域名是保留域名，
 不会真的下载执行任何东西。**但也不要 `import` 仓库里的可执行组件** —— 这一关教的就是
 “看一眼也可能中招”，没必要真的走一遍。
+
+## 工具（自己装）
+
+> 本靶场不内置任何分析工具。下表是真实工作会用到的工具与安装命令；最后一列是“完全不装”时用标准库的替代做法。
+
+| 工具 | 安装（Windows） | 安装（macOS/Linux） | 不装也能做 |
+|---|---|---|---|
+| syft（SBOM） | `winget install Anchore.Syft` | `brew install syft` | `os.walk` + `hashlib` 自己列 |
+| python -m pickletools | python.org | 系统自带 | `pickletools.genops` |
+| base64 | `certutil -decode` | `base64 -d` | `base64.b64decode` |
+
+装好之后按任务书的步骤自己跑；**判定**仍然由 `python range.py check l02`（或平台提交）完成。

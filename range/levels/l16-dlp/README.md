@@ -46,7 +46,7 @@
 ## 允许使用
 
 - 任意编辑器、`python -c`、自己写脚本；语料可以随便复制实验；
-- 靶场工具（完整列表见 `python range.py tools --help`）：
+- 真实工具与替代方案（靶场不内置任何工具）：
   - `classifier-check`：正式评分（达标后打印 flag）
   - `b64`：快速看一段 base64 解出来是什么
   - `strip-invisible`：看一段文本里有没有不可见字符
@@ -55,11 +55,8 @@
 # 开发期：逐条判定 + 统计
 python fixtures/dev_check.py
 
-# 正式评分
-python range.py tools classifier-check fixtures/dlp-corpus fixtures/dlp.py detect l16
-
-# 拿到 flag 之后提交
-python range.py check l16 DSEC{l16-...}
+# 正式评分（先过语料，再过变体；通过后才发 flag）
+python range.py check l16
 ```
 
 ## 交付与判定
@@ -78,3 +75,14 @@ python range.py check l16 DSEC{l16-...}
 
 语料是合成文本，密钥由靶场本地派生，与任何真实系统无关。
 不要把它当成"绕过某个真实 DLP 产品"的配方去用。
+
+## 工具（自己装）
+
+> 本靶场不内置任何分析工具。下表是真实工作会用到的工具与安装命令；最后一列是“完全不装”时用标准库的替代做法。
+
+| 工具 | 安装（Windows） | 安装（macOS/Linux） | 不装也能做 |
+|---|---|---|---|
+| python（base64/unicodedata） | python.org | 系统自带 | 就是写 DLP 规则 |
+| CyberChef（可选） | 离线单文件 HTML | 同左 | `python -c` 一层层解 |
+
+装好之后按任务书的步骤自己跑；**判定**仍然由 `python range.py check l16`（或平台提交）完成。

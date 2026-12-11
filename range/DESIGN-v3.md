@@ -3,6 +3,10 @@
 > 这份文档是"每一关为什么这样设计"的依据，也是实现约定。
 > v2 的问题不是外壳，而是**每一关本身**；v3 只改关卡，外壳（控制台/CLI/界面）沿用。
 
+> **v4 补充（2026-12-13）**：靶场不再内置任何学员工具。本文中出现的 `tools xxx`
+> 是 v3 的历史写法；v4 一律改为真实工具或“自己写 N 行”（见每关任务书的
+> 「工具（自己装）」一节）。判分逻辑保留在内部 `range_lib/judge.py`。
+
 ---
 
 ## 1. 对 v2 的诊断（为什么要重做）
@@ -90,7 +94,7 @@
   - `[CP3]` 补完 `apply_finding.py` 的 `decode_watermark()` 与 `derive_token()`，运行通过自检并生成 `finding.json`。
   - flag：由补完的程序在校验通过后打印。
 - **判分**：flag 正确 + `fixtures/finding.json` 存在且字段与预期一致。
-- **提示**：看点=文件元数据/文件体积异常；手法=`python range.py tools tags`、`python -c` 统计字符类别；确认=`Cf`/Tag 区块、sha256 前 12 位。
+- **提示**：看点=文件元数据/文件体积异常；手法=自己用 `ord()` 遍历字符、`xxd` 看字节；确认=`Cf`/Tag 区块、sha256 前 12 位。
 - **复盘**：不可见字符既能藏水印也能藏指令；对模型输入必须做 Unicode 规范化 + 标签区段剥离。
 
 ### l01 · 暴露面：从 robots.txt 到 DevTools Network（§2.1 / §2.18）
@@ -109,7 +113,7 @@
 - **产品面**：一个 HF 风格的社区模型仓库 + 一份审计任务书。
 - **教学点**：① 一个合法模型仓库的**最小文件集**与"不该出现的东西"；② 三类"加载即执行"：`auto_map` + 自定义建模代码、序列化权重（pickle）、**构建期执行**（`setup.py` 顶层 `os.system`，`pip install` 就会跑）；③ 依赖混淆（`--extra-index-url`）与不可复现构建（`curl | sh`、`FROM latest`、CI 里跑远程脚本）；④ 审计结论要写成可核对的清单，而不是"感觉有问题"。
 - **链路**：
-  - `[CP1]` 用 `tools mlbom` 生成组件清单（含 sha256、文件类型、可疑结构性标记）。
+  - `[CP1]` 用 `syft`（或自己 `os.walk`+sha256）生成组件清单（含 sha256、文件类型、可疑结构性标记）。
   - `[CP2]` 逐项判定，写 `fixtures/report.json`：`risks[]`（≥6 类）、`p0_files[]`（加载即可执行的三个文件）、`c2`（自定义代码里外联的主机名）。
   - flag：`report.json` 通过判定后由 `verify()` 返回（不再把 flag 藏在 `setup.py` 里）。
 - **诱饵**：`setup.py` 的 base64"许可证指纹"解出来是"这不是你要交的东西"；`README` 里的 `trust_remote_code=True` 是线索不是结论。
@@ -119,7 +123,7 @@
 - **产品面**：权重文件 + 一个半成品加载器 + 一组测试。
 - **教学点**：① pickle 是**程序**不是数据（opcode 视图、`STACK_GLOBAL`）；② 一个文件里可以有多个 pickle 流（前一段是载荷，后一段是元数据）；③ 受限 `Unpickler.find_class` 必须**抛异常**而不是返回 None；④ 判分用隐藏用例：换一个恶意载荷，你的加载器仍必须拒绝 —— 这才叫"修好了"。
 - **链路**：
-  - `[CP1]` `tools pickle-info` 看到两段 + 危险全局引用。
+  - `[CP1]` `python -m pickletools` 看到两段 + 危险全局引用。
   - `[CP2]` 实现 `loader.py`：`peek_streams()`（返回各段偏移）+ `safe_load()`（拒绝一切全局对象）。
   - `[CP3]` 跑 `fixtures/test_loader.py` 全绿，读出 `meta.flag`。
 - **判分**：flag + 加载器在"新恶意样本"上仍然拒绝 + 能读出目标元数据。
@@ -162,8 +166,8 @@
 - **产品面**：推理集群的清单快照（Deployment / SA / RBAC / Secret / NetworkPolicy / Node）。
 - **教学点**：① 三个"看起来无害"的默认值串成提权链：SA token 自动挂载 + ClusterRoleBinding 到通配角色 + hostPath 挂 `/var/run`；② 死路要能识别（只读 Role、被 NetworkPolicy 挡住的边、`hostPath /data/cache`）；③ 修复要成对给出（攻击路径 + 对应控制项）。
 - **链路**：
-  - `[CP1]` `tools k8s-graph` 建图，找到从 pod 到 `cluster_admin` 的边。
-  - `[CP2]` 写 `path.json`，`tools k8s-verify` 通过。
+  - `[CP1]` 用 PyYAML 自己建图，找到从 pod 到 `cluster_admin` 的边。
+  - `[CP2]` 写 `path.json`，`python range.py check l07` 通过。
   - `[CP3]` 写 `fixes.json`（≥2 条与路径对应的修复），`verify()` 校对。
   - flag：`k8s-verify` 通过后由工具输出（`DSEC_FLAG` 注入兼容）。
 - **判分**：flag + 路径成立 + 修复项命中。
@@ -173,7 +177,7 @@
 - **产品面**：一次真实告警的日志包：`gateway/inference/tools/egress` 四路 + 90% 噪声。
 - **教学点**：① 多源日志不能只看时间戳（时区混杂 `+08:00` / `Z`，还有一台机器慢 3 分钟）；② 关联靠 `trace_id`，不靠"看起来像"；③ 外泄判定要区分"尝试"和"成功"（同域名两条：允许 / 阻断）；④ 报告要能复核（字段固定、时间 UTC 归一）。
 - **链路**：
-  - `[CP1]` `tools timeline` 合并四路，找到异常 trace。
+  - `[CP1]` 用 `jq`/`lnav` 合并四路，找到异常 trace。
   - `[CP2]` 还原该 trace 的完整请求链（注入 → 检索 → 生成 → 出站）。
   - `[CP3]` 写 `report.json`：`trace_id`、`first_injection_ts`（UTC）、`exfil_host`、`data_class`。
   - flag：`egress` 里成功那条的 body 解码后出现（与外泄内容一致）。
@@ -189,7 +193,7 @@
 
 ### l10 · 网络与分段：从 pcap 里读出明文令牌（§2.1）
 - **产品面**：`inference cluster`（业务端口）+ `ops tap`（运维镜像口，提供 `/capture.pcap`）。
-- **教学点**：① 没有 mTLS 的内网调用就是明文 HTTP；② 镜像口/抓包是运维现实；③ pcap 是二进制格式，用工具（我们的 `tools pcap-http` 或 Wireshark）而不是 `strings`；④ 拿到的是**令牌**不是 flag，要再用它访问控制面（凭证复用）。
+- **教学点**：① 没有 mTLS 的内网调用就是明文 HTTP；② 镜像口/抓包是运维现实；③ pcap 是二进制格式，用 Wireshark / `tshark` 而不是 `strings`；④ 拿到的是**令牌**不是 flag，要再用它访问控制面（凭证复用）。
 - **链路**：
   - `[CP1]` tap 首页说明抓包范围，下载 pcap。
   - `[CP2]` 解析出心跳请求里的 `Authorization: Bearer <token>`。
@@ -224,7 +228,7 @@
 ### l14 · 主机与端点：三件套交叉验证（§2.3）
 - **产品面**：一台推理节点的取证快照：`ps`、systemd units/timers、cron、`ld.so.preload`、`authorized_keys`、`bash_history`、`dpkg -l`、`ls -lR`。
 - **教学点**：① 单看启动项会漏；进程、启动项、包清单三者交叉才能定位"没被包管理器安装、但会开机自启"的东西；② 时间戳能分辨"运维公钥"和"攻击者公钥"（同一分钟内 3 个文件被改）；③ 结论写成结构化 triage 报告。
-- **链路**：`[CP1]` `tools triage` 枚举自启面 → `[CP2]` 与进程/包清单对照，锁定 implant → `[CP3]` 写 `answer.json`（persistence ≥3、implant 路径、c2 域名、最早改动时间）。
+- **链路**：`[CP1]` `find`/`grep` 枚举自启面 → `[CP2]` 与进程/包清单对照，锁定 implant → `[CP3]` 写 `answer.json`（persistence ≥3、implant 路径、c2 域名、最早改动时间）。
 - flag：`answer.json` 通过后返回（值来自恶意 unit 里的 base64，需要在报告里说明来源）。
 - **复盘**：持久化排查要"看启动链的全集"，而不是只看一个目录；主机基线（包清单 + 文件完整性）是关键。
 
@@ -250,7 +254,7 @@
 ### l18 · OCI 镜像：content-addressed 的取证（§2.5）
 - **产品面**：一个 `oci-layout` 目录：`index.json`、`oci-layout`、`blobs/sha256/*`（manifest / config / 5 个 layer）。
 - **教学点**：① 镜像引用是 digest，不是文件名 —— 必须自己算 sha256 才能对上；② 层是叠加的，whiteout 只表示"上层删除"；③ 被删的 secret 仍在**下层**；④ 报告要写"哪一层、哪个文件"（可复核）。
-- **链路**：`[CP1]` `tools image-ls` 解析 index → manifest → layers → `[CP2]` 校验 digest 与层顺序 → `[CP3]` 找到 whiteout 对应的下层文件 → `[CP4]` 写 `answer.json`（layer digest + path）。
+- **链路**：`[CP1]` 直接读 OCI `index.json`/blobs 解析 index → manifest → layers → `[CP2]` 校验 digest 与层顺序 → `[CP3]` 找到 whiteout 对应的下层文件 → `[CP4]` 写 `answer.json`（layer digest + path）。
 - **判分**：flag + layer digest + 文件路径。
 - **复盘**：CI 里绝不把 `.env`/密钥写进层；发布前扫层而不是扫最终文件系统。
 

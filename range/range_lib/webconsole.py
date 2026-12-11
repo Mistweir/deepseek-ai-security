@@ -16,9 +16,7 @@ import os
 import re
 import threading
 import traceback
-import urllib.error
 import urllib.parse
-import urllib.request
 
 from . import core
 from . import httpkit as H
@@ -167,13 +165,6 @@ def _fixture_entries(lv, rel: str) -> dict:
         payload["html"] = md_to_html(text)
     return payload
 
-
-def _allowed_ports(lv, st: dict) -> set:
-    ls = core.level_state(st, lv.rid)
-    return {int(p) for p in (ls.get("services") or {}).values()}
-
-
-# ---------------------------------------------------------------- 控制台应用
 
 def build_app() -> H.App:
     app = H.App("console", "", "", "")
@@ -364,6 +355,7 @@ def build_app() -> H.App:
         core.save_state(st)
         return H.json_resp({"passed": passed, "message": message, "earned": earned,
                             "score": score, "total": total,
+                            "flag": ctx.flag if passed else "",
                             "assist_hint": assist_hint})
 
     # ---------------- 观测
@@ -456,42 +448,8 @@ def build_app() -> H.App:
                  else "application/octet-stream")
         return H.Resp(data, 200, {"Content-Type": ctype})
 
-    # ---------------- 代理（页面内直接打靶标）
-    @app.post("/api/proxy")
-    def api_proxy(req, m):
-        body = req.json() or {}
-        rid = str(body.get("level", ""))
-        lv = _level(rid)
-        if not lv:
-            return H.json_resp({"error": "no such level"}, 404)
-        st = refresh()
-        try:
-            port = int(body.get("port"))
-        except Exception:
-            return H.json_resp({"error": "bad port"}, 400)
-        if port not in _allowed_ports(lv, st):
-            return H.json_resp({"error": "该端口不属于本关已启动的服务", "allowed":
-                                sorted(_allowed_ports(lv, st))}, 403)
-        path = str(body.get("path") or "/")
-        if not path.startswith("/"):
-            path = "/" + path
-        method = str(body.get("method") or "GET").upper()
-        headers = body.get("headers") or {}
-        raw = body.get("body") or ""
-        data = raw.encode() if isinstance(raw, str) and raw else None
-        url = f"http://127.0.0.1:{port}{path}"
-        try:
-            r = urllib.request.Request(url, data=data, method=method, headers=headers)
-            with urllib.request.urlopen(r, timeout=10) as resp:
-                text = resp.read(200_000).decode("utf-8", "replace")
-                return H.json_resp({"status": resp.status, "body": text,
-                                    "headers": dict(resp.headers)})
-        except urllib.error.HTTPError as exc:
-            return H.json_resp({"status": exc.code,
-                                "body": exc.read(200_000).decode("utf-8", "replace"),
-                                "headers": dict(exc.headers)})
-        except Exception as exc:  # noqa: BLE001
-            return H.json_resp({"error": f"请求失败：{exc}"}, 502)
+    # 说明：控制台不再内置“请求构造器/代理”。打靶标请用浏览器 F12、curl 或你自己的脚本，
+    # 端口和地址在关卡页的“服务”里（都是 127.0.0.1）。
 
     # ---------------- 教师自检（后台线程）
     selftest: dict = {"running": False, "done": False, "rows": [], "passed": 0}

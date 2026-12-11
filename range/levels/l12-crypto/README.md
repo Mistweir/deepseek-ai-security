@@ -31,7 +31,7 @@ ACME 的"提示词保险库"用一套**自研流密码**保存审计记录。运
 ## 允许使用
 
 - 任意编辑器 / `python -c` / 自己写脚本；
-- 靶场工具：`python range.py tools xor-hex`（异或分析）。
+- 真实工具：`xxd` 看原始字节、CyberChef 的 XOR Brute Force；也可以直接自己写 XOR。
 
 ## 检查点
 
@@ -54,3 +54,14 @@ python range.py check l12 DSEC{l12-...}
 
 本关的"自研流密码"是教学实现。真实系统里请用 AEAD（AES-GCM / ChaCha20-Poly1305），
 并且保证 nonce 唯一 —— 复用 nonce 对 AEAD 来说不只是泄密，还会破坏完整性。
+
+## 工具（自己装）
+
+> 本靶场不内置任何分析工具。下表是真实工作会用到的工具与安装命令；最后一列是“完全不装”时用标准库的替代做法。
+
+| 工具 | 安装（Windows） | 安装（macOS/Linux） | 不装也能做 |
+|---|---|---|---|
+| xxd | `certutil -encodehex` | 系统自带 | `bytes.fromhex` |
+| CyberChef（可选） | 离线单文件 HTML | 同左 | `python` 自己 XOR |
+
+装好之后按任务书的步骤自己跑；**判定**仍然由 `python range.py check l12`（或平台提交）完成。

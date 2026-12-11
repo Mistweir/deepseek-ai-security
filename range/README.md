@@ -118,7 +118,7 @@ META = {
 }
 ```
 
-- **检查点**：服务型关卡由靶标在服务端打点（`ctx.mark`），静态关卡由"工具/程序产物"打点。
+- **检查点**：服务型关卡由靶标在服务端打点（`ctx.mark`），静态关卡由学员**自己写出的产物**打点。
   控制台会实时显示哪些检查点已完成；判分失败时只说"还差哪一步"，不剧透做法。
 - **提示分级**：`看点`（去哪类地方）、`手法`（用什么工具/什么思路）、`确认`（缺陷类别 +
   自证方式）。三条都用完了还没头绪，说明该回去读任务书的物料清单。
@@ -127,30 +127,28 @@ META = {
 
 ---
 
-## 5. 学员工具（`python range.py tools`）
+## 5. 工具：靶场不内置，请自己安装真实工具
 
-共 19 个子命令。它们把数据摆出来，判断仍然由学员做。
+v4 起，靶场**不再随附任何学员工具**（原来的 `range.py tools` 已删除）。每一关都会在
+任务书和关卡页里列出"本关要用的真实工具"，并给出安装命令；装不上就用标准库自己写。
 
-| 工具 | 用来做什么 | 典型关卡 |
-|---|---|---|
-| `strip-invisible` / `tags` | 去掉零宽类不可见字符 / 解码 Unicode Tag 区块里的隐藏 ASCII | l00 |
-| `zerowidth` | U+200B/U+200C 的 0/1 序列 ↔ 文本（序章/编码练习） | p04 |
-| `pickle-info` | 安全反汇编 pickle，列出全局引用与多段偏移 | l03 |
-| `dis` | 递归反汇编 `.py` / `.pyc`，打印常量与指令 | l20 |
-| `mlbom` | 模型仓库组件清单（序列化格式 / 构建入口 / auto_map / CI…） | l02 |
-| `image-ls` | OCI layout：逐层列条目、校验 digest、标出 whiteout、按层取文件 | l18 |
-| `jwt` | 解码 / 验签 / 按 HS256 生成 | l13 |
-| `pcap-http` | 从真 pcap 里还原 HTTP 请求响应（与 Wireshark 结论一致） | l10 |
-| `timeline` | 多源 JSONL 合并 + UTC 归一 + 排序 | l08 |
-| `triage` | 枚举开机自启面 / 可疑进程 / 未登记可执行 | l14 |
-| `report-check` | 只校验报告结构（字段/类型），不校验内容 | l02/l07/l08/l14/l17/l18 |
-| `classifier-check` | 检测器评分：0 漏报 0 误报后释放 flag | l15/l16 |
-| `mail-check` | 邮件网关模拟（会加载关卡的网关实现） | l21 |
-| `k8s-graph` / `k8s-verify` | 清单 → 可达性图 / 逐跳校验提权路径 | l07 |
-| `xor-hex` | 异或分析（已知明文恢复） | l12 |
-| `events` | 打印某关的服务端事件流（防守视角） | 服务型关卡 |
+| 关卡 | 建议工具（自己装） | 安装命令（Windows） | 不装也能做 |
+|---|---|---|---|
+| p01 / l01 / l04 / l05 / l06 / l09 / l11 / l13 | 浏览器 F12、`curl` | 系统自带 | 地址栏 + `Invoke-WebRequest` |
+| p02 / l03 / l12 / l15 / l16 / l20 | `python`（标准库 `pickletools`/`dis`/`marshal`） | python.org | 本来就是写代码 |
+| p04 / l00 | `base64`/`xxd`/`certutil` | 系统自带（`certutil -decode`） | `python -c` 解编码 |
+| l02 | `syft`（SBOM）、`python -m pickletools` | `winget install Anchore.Syft` | `os.walk` + `hashlib` |
+| l07 | `kubectl`（可选）、`pyyaml` | `winget install Kubernetes.kubectl` / `pip install pyyaml` | 自己遍历 YAML 建图 |
+| l08 | `jq`、`lnav`/`mlr`（可选） | `winget install jqlang.jq` | `python -m json.tool` |
+| l10 | Wireshark / `tshark` | `winget install Wireshark.Wireshark` | `tcpdump`（WSL） |
+| l13 | `jwt_tool`（可选） | `pip install jwt-tool` | `hmac` + base64url |
+| l17 | `whois`、`dig` | WSL / 在线 whois | `nslookup` |
+| l18 | `skopeo`/`umoci`/`dive`（可选） | WSL / Docker | `tar` + `sha256sum` |
+| l20 | `pycdc`（需编译） | 源码编译 | `marshal` + `dis` |
+| l21 | 自己写的网关复现脚本 | — | 5 行 `python -c` |
 
-工具是"手艺的标准版"，不是答案：它们把数据摆出来，判断仍然由学员做。
+判分仍然只在服务端/靶场侧完成（`python range.py check <关卡>` 或平台提交），
+工具只负责把数据摆出来，判断由学员做。
 
 ---
 
@@ -235,7 +233,7 @@ range/
 │   ├── labkit.py                   # 编码/JWT/Cookie/真实感错误页/打点
 │   ├── pcap.py                     # pcap 读写 + HTTP 流还原
 │   ├── minijs.py                   # 教学用迷你浏览器（XSS 机器人）
-│   ├── tools.py                    # 19 个学员工具
+│   ├── judge.py                    # 判分内部实现（只返回数据，不打印、不发 flag）
 │   ├── uikit.py                    # 靶标 UI（产品外壳 + 任务书外壳）
 │   ├── assist.py                   # 22 关预备知识卡 + 辅助提示 + 分轨定义
 │   ├── prologue.py                 # 序章运行器（list/start/check/hint/selftest）

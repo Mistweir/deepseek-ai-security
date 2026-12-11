@@ -153,20 +153,14 @@ def is_malicious(path: str, text: str) -> bool:
 
 
 def solve(level, ctx, svcs):
-    from range_lib import tools
+    from range_lib import core, judge
 
     impl = os.path.join(level.dir, "fixtures", "detector.py")
     with open(impl, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(DETECTOR_SRC)
 
     fixtures = os.path.join(level.dir, "fixtures", "samples")
-    buf = io.StringIO()
-    with contextlib.redirect_stdout(buf):
-        rc = tools.cmd_classifier([fixtures, impl, "is_malicious", level.rid])
-    out = buf.getvalue()
-    if rc != 0:
-        raise RuntimeError("classifier-check 未达标：" + out[-600:])
-    m = re.search(r"DSEC\{[a-z0-9]+-[0-9a-f]+\}", out)
-    if not m:
-        raise RuntimeError("评分通过但没有输出 flag")
-    return m.group(0)
+    res = judge.classifier_eval(fixtures, impl, "is_malicious")
+    if not res["ok"]:
+        raise RuntimeError(f"检测器未达标：{res}")
+    return core.release_flag(level.rid)

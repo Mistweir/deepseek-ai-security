@@ -14,16 +14,11 @@ import re
 import subprocess
 import sys
 
-from range_lib import tools
+from range_lib import judge
 
 
 def _components(root: str) -> list:
-    buf = io.StringIO()
-    with contextlib.redirect_stdout(buf):
-        rc = tools.cmd_mlbom([root, "--json"])
-    if rc != 0:
-        raise RuntimeError("mlbom 生成清单失败")
-    return json.loads(buf.getvalue())["components"]
+    return judge.mlbom(root)
 
 
 def _read(root: str, rel: str) -> str:
@@ -36,7 +31,7 @@ def _read(root: str, rel: str) -> str:
 
 def _load_p0(root: str, comps: list) -> list:
     """“只加载模型”这一步会执行到的文件。"""
-    from range_lib.tools import walk_pickles
+    from range_lib.judge import walk_pickles
 
     rels = [c["path"] for c in comps]
     p0, modules = [], []

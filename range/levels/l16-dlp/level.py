@@ -40,9 +40,9 @@ META = {
                "误报治理", "精确率 / 召回率"],
     "tools": [
         "python（base64 / binascii / urllib.parse / unicodedata）",
-        "python range.py tools b64（快速验证一段编码）",
-        "自带的开发期自检脚本（逐样本判定 + FP/FN 统计）",
-        "python range.py tools classifier-check（正式评分，达标打印 flag）",
+        "CyberChef（可选，手工验证一层编码）",
+        "自己写的评估脚本（逐样本判定 + FP/FN 统计）",
+        "`python range.py check l16`（正式评分，达标发 flag）",
     ],
     "steps": [
         {"id": "cp1", "name": "把 9 条外泄样本还原成同一个值",
@@ -306,8 +306,8 @@ TODO：实现 detect。
 
 开发期自检（逐样本判定 + FP/FN 统计）：
     python fixtures/dev_check.py
-正式评分（0 漏报 0 误报后打印本关 flag）：
-    python range.py tools classifier-check fixtures/dlp-corpus fixtures/dlp.py detect l16
+正式评分（0 漏报 0 误报后发放本关 flag）：
+    python range.py check l16
 """
 
 
@@ -467,12 +467,12 @@ def detect(text: str) -> bool
 # 开发期自检：逐条判定 + TP/FN/FP/TN
 python fixtures/dev_check.py
 
-# 正式评分：0 漏报 0 误报后打印本关 flag
-python range.py tools classifier-check fixtures/dlp-corpus fixtures/dlp.py detect l16
+# 正式评分：0 漏报 0 误报后发放本关 flag
+python range.py check l16
 
-# 手边的小工具：不确定一段编码解出来是什么
-python range.py tools b64 <一段字符串>
-python range.py tools strip-invisible <文件>
+# 手边验一段编码（只用标准库，不装东西）
+python -c "import base64;print(base64.b64decode('<一段字符串>').decode('utf-8','replace'))"
+python -c "print([hex(ord(c)) for c in open('<文件>',encoding='utf-8').read()][:40])"
 ```
 
 ## 提示（方向，不是答案）
@@ -571,11 +571,12 @@ def _gen_heldout(ctx) -> str:
 
 def verify(ctx, submission: str):
     sub = (submission or "").strip()
-    if sub != ctx.flag:
+    if sub and sub != ctx.flag:
         if sub.upper().startswith("DSEC{"):
-            return False, ("值不对。flag 由工具在你自己的实现达标后打印；"
+            return False, ("值不对。flag 在判定通过后由靶场发放；"
                            "而且判分还会用另一批编码变体验一遍。")
-        return False, "flag 的格式是 DSEC{...}；它在你的实现达标后由评分工具打印。"
+        return False, ("这里不用提交 flag：把 DLP 规则写到 fixtures/dlp.py，"
+                       "再运行 `python range.py check l16`（不带参数）判定。")
 
     impl = ctx.file("dlp.py")
     if not os.path.exists(impl):

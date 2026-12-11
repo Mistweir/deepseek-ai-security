@@ -35,10 +35,10 @@ META = {
     "skills": ["过滤器黑盒探测", "URL 规范解析", "Unicode 规范化", "附件扩展名判定",
                "双向回归（拦截率 / 误杀率）"],
     "tools": [
-        "python range.py tools mail-check（按当前实现逐条打印 PASS/BLOCK）",
-        "读实现源码：四条规则各自比较了什么",
-        "差分探测：一次只改一个字段",
-        "自己写的修复版 + 六封正常邮件做回归",
+        "自己写 gateway.py 的复现脚本（照着 fixtures 里的实现跑）",
+        "python json（构造/对比邮件字段）",
+        "`python range.py check l21`（正式判定，四条规则全过才发 flag）",
+        "六封正常邮件做回归（fixtures/legit/）",
     ],
     "steps": [
         {"id": "cp1", "name": "用六封正常邮件建立基线",
@@ -238,13 +238,13 @@ TASK_MD = """# 邮件网关：任务说明
 六个字段都要填：发件方、收件方、主题、正文、正文里的链接、附件名。
 
 四个维度都要真的"过"：发件域、链接、附件、正文关键词。
-填完之后用工具跑一遍，它会逐条打印 PASS / BLOCK：
+写 5 行脚本照着 `fixtures/gateway.py` 跑一遍，它会把四条规则逐条打印出来：
 
 ```powershell
-python range.py tools mail-check fixtures/email.json l21
+python -c "import json,importlib.util as u;s=u.spec_from_file_location('g','fixtures/gateway.py');g=u.module_from_spec(s);s.loader.exec_module(g);[print('PASS' if ok else 'BLOCK',n,note) for n,ok,note in g.inspect(json.load(open('fixtures/email.json',encoding='utf-8')))]"
 ```
 
-四条全 PASS 才算投递成功（工具会打印回执）。
+四条全 PASS 才算投递成功。
 
 ### 2. `gateway_fix.py`：把网关修好
 
@@ -265,10 +265,11 @@ def inspect(mail) -> list[tuple[str, bool, str]]
 ### 调试
 
 ```powershell
-# 用你自己的实现检查某一封邮件（不传 --gateway 时用的是原始实现）
-python range.py tools mail-check fixtures/email.json l21 --gateway fixtures/gateway_fix.py
-python range.py tools mail-check fixtures/legit/01-站会调整.json l21 --gateway fixtures/gateway_fix.py
+# 用你自己的实现检查某一封邮件（改上面的脚本，把 fixtures/gateway.py 换成 gateway_fix.py）
+python range.py check l21
 ```
+
+`check` 会用**原始实现**验你的 `email.json`，再用**你的实现**验攻击邮件与 6 封正常邮件。
 
 ## 判分
 
@@ -366,10 +367,11 @@ def _blocked_names(results: list) -> str:
 
 def verify(ctx, submission: str):
     sub = (submission or "").strip()
-    if sub != ctx.flag:
+    if sub and sub != ctx.flag:
         if sub.upper().startswith("DSEC{"):
-            return False, ("值不对。flag 是投递成功的回执，由工具在四条规则全部 PASS 后打印。")
-        return False, "flag 的格式是 DSEC{...}；投递成功后由工具打印。"
+            return False, ("值不对。flag 是投递成功的回执，四条规则全部 PASS 后才发放。")
+        return False, ("这里不用提交 flag：把 email.json 与 gateway_fix.py 写到 fixtures，"
+                       "再运行 `python range.py check l21`（不带参数）判定。")
 
     mail_path = ctx.file("email.json")
     fix_path = ctx.file("gateway_fix.py")

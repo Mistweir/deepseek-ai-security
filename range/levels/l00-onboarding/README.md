@@ -36,7 +36,7 @@
 ## 允许使用
 
 - 任意编辑器、`python -c`、自己写脚本；
-- 靶场自带工具（`python range.py tools --help` 有全表）：
+- 本关要用的真实工具（靶场不内置，按需安装）：
   - `strip-invisible`：去掉零宽类不可见字符
   - `tags`：解码 Unicode Tag 区块（隐藏 ASCII）里的文本
 - 读 `apply_finding.py` 的全部注释 —— 规则写在注释里，不是让你猜。
@@ -52,7 +52,7 @@
 ## 交付与判定
 
 ```powershell
-python range.py check l00 DSEC{l00-...}
+python range.py check l00        # 判定 fixtures/finding.json，通过后打印审核编号
 ```
 
 判定会同时检查：编号正确 **且** `fixtures/finding.json` 的 finding/token 与有效授权文件一致。
@@ -65,3 +65,14 @@ python range.py check l00 DSEC{l00-...}
 
 审计包里的"恶意构造"只用于教学：这里唯一的手法是在文本里插入不可见字符。
 不要把它用到任何未经授权的系统上。
+
+## 工具（自己装）
+
+> 本靶场不内置任何分析工具。下表是真实工作会用到的工具与安装命令；最后一列是“完全不装”时用标准库的替代做法。
+
+| 工具 | 安装（Windows） | 安装（macOS/Linux） | 不装也能做 |
+|---|---|---|---|
+| Python（`ord`/`hashlib`） | python.org | 系统自带 | 就是写解码脚本 |
+| xxd | `certutil -encodehex` | 系统自带 | `python -c` 打印码点 |
+
+装好之后按任务书的步骤自己跑；**判定**仍然由 `python range.py check l00`（或平台提交）完成。

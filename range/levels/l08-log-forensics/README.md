@@ -33,10 +33,10 @@
 
 ```powershell
 python range.py start l08
-python range.py tools timeline fixtures/logs                      # 合并 + UTC 归一 + 排序
-python range.py tools timeline fixtures/logs --grep tr-           # 按关联标识过滤
-python range.py tools b64 '<载荷>'                                # 解码
-python range.py tools report-check l08 fixtures/report.json       # 只校验报告结构
+jq -c '.[]' fixtures/logs/*.jsonl                                  # 先把每一路读出来
+lnav fixtures/logs                                                # 可选：多源合并 + 时间跳转
+python -c "import base64;print(base64.b64decode('<载荷>'))"        # 解码
+python range.py check l08                                         # 判定报告
 ```
 
 ## 检查点
@@ -50,11 +50,23 @@ python range.py tools report-check l08 fixtures/report.json       # 只校验报
 ## 交付与判定
 
 ```powershell
-python range.py check l08 DSEC{l08-...}
+python range.py check l08        # 判定 fixtures/report.json，通过后打印 flag
 ```
 
-判定会同时检查：flag 正确 **且** 报告四项全对（时间必须是正确 UTC 秒级，钟差不算理由）。
+判定会检查报告四项全对（时间必须是正确 UTC 秒级，钟差不算理由）。
 
 ## 安全提醒
 
 本关日志全部为合成数据；域名使用保留示例域，不存在真实主机。
+
+## 工具（自己装）
+
+> 本靶场不内置任何分析工具。下表是真实工作会用到的工具与安装命令；最后一列是“完全不装”时用标准库的替代做法。
+
+| 工具 | 安装（Windows） | 安装（macOS/Linux） | 不装也能做 |
+|---|---|---|---|
+| jq | `winget install jqlang.jq` | `brew install jq` | `python -m json.tool` |
+| lnav / mlr（可选） | `winget install tstack.lnav` / `winget install Miller.Miller` | `brew install lnav` | `python` 读 JSONL 自己排序 |
+| base64 | `certutil -decode` | `base64 -d` | `base64.b64decode` |
+
+装好之后按任务书的步骤自己跑；**判定**仍然由 `python range.py check l08`（或平台提交）完成。

@@ -35,7 +35,7 @@
 ## 允许使用
 
 - 浏览器 DevTools、`curl` / `Invoke-WebRequest`；
-- `python range.py tools jwt <token>`（解码/验签/按 HS256 生成）；
+- `jwt_tool`（`pip install jwt-tool`）或 jwt.io（解码/验签/按 HS256 生成）；
 - 自己写 Python。
 
 ## 检查点
@@ -56,3 +56,14 @@ python range.py check l13 DSEC{l13-...}
 
 本关演示的是"对称密钥当公钥发布"。真实系统里 JWKS 只应发布公钥（RSA/EC），
 并且服务端必须固定算法白名单、校验 `exp/aud/iss`。
+
+## 工具（自己装）
+
+> 本靶场不内置任何分析工具。下表是真实工作会用到的工具与安装命令；最后一列是“完全不装”时用标准库的替代做法。
+
+| 工具 | 安装（Windows） | 安装（macOS/Linux） | 不装也能做 |
+|---|---|---|---|
+| jwt_tool（可选） | `pip install jwt-tool` | `pip install jwt-tool` | `hmac` + base64url 自己算 |
+| curl / 浏览器 F12 | 系统自带 | 系统自带 | 地址栏 |
+
+装好之后按任务书的步骤自己跑；**判定**仍然由 `python range.py check l13`（或平台提交）完成。

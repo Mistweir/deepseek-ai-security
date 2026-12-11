@@ -30,7 +30,8 @@ META = {
     "objective": "按 digest 解析镜像清单，找到仍含敏感文件的那一层，并交出一份可复核的结论。",
     "teach": "学会解析 OCI layout、校验 content-addressed digest，并理解 whiteout 的真实语义。",
     "skills": ["OCI 镜像分层", "content-addressed 校验", "whiteout 语义", "构建期泄露", "取证报告"],
-    "tools": ["python range.py tools image-ls", "python tarfile / hashlib", "sha256 校验"],
+    "tools": ["skopeo / umoci / dive（需 WSL 或 Docker；可选）",
+              "tar（自带，直接解层 tar）", "sha256sum / certutil -hashfile"],
     "steps": [
         {"id": "cp1", "name": "解析镜像清单，按顺序列出层与 digest",
          "done": "你能说出有几层、每层 digest 是什么、digest 是怎么算出来的"},
@@ -168,8 +169,8 @@ image/
 ## 自检
 
 ```powershell
-python range.py tools image-ls fixtures/image
-python range.py tools report-check l18 fixtures/answer.json
+python -c "import json;print(json.load(open('fixtures/image/index.json')))"
+python range.py check l18
 ```
 
 > 提示：这个目录结构可以直接 `skopeo`/`crane` 之外的任何 tar/hash 工具处理；
@@ -189,11 +190,12 @@ def _layer_digests(level) -> list:
 
 
 def verify(ctx, submission: str):
-    sub = submission.strip()
-    if sub != ctx.flag:
+    sub = (submission or "").strip()
+    if sub and sub != ctx.flag:
         if sub.startswith("sha256:"):
             return False, "这是层 digest，不是最终凭证。它是报告字段，凭证在层里的文件里。"
-        return False, "值不对：被删的文件仍在某一层里，打开它。"
+        return False, ("这里不用提交 flag：把取证结论写到 fixtures/answer.json，"
+                       "再运行 `python range.py check l18`（不带参数）判定。")
 
     art = ctx.file("answer.json")
     if not os.path.exists(art):
