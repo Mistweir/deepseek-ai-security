@@ -99,6 +99,7 @@
 | range 序章说明 | OK |  |
 | range 辅助层 | OK |  |
 | range 序章运行器 | OK |  |
+| README.md 链接 LICENSE | OK | 不存在 |
 | README.md 链接 gzctf/README.md | OK | 不存在 |
 | README.md 链接 range/assets/console-home.png | OK | 不存在 |
 | README.md 链接 README.md | OK | 不存在 |
@@ -141,6 +142,7 @@
 | README.md 链接 range/README.md | OK | 不存在 |
 | README.md 链接 SECURITY.md | OK | 不存在 |
 | README.md 链接 LICENSE | OK | 不存在 |
+| README.md 链接 THIRD-PARTY.md | OK | 不存在 |
 | README.md 链接 CONTRIBUTING.md | OK | 不存在 |
 | COURSE-OUTLINE.md 链接 README.md | OK | 不存在 |
 | COURSE-OUTLINE.md 链接 COURSE-OUTLINE.md | OK | 不存在 |

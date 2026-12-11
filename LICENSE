@@ -19,13 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-关于第三方内容（说明，不属于 MIT 授权范围）：
-
-- 课程引用的 DeepSeek 开源仓库代码、README 与商标归深度求索及各贡献者所有，
-  仅用于安全教学与技术评论，遵循各仓库自身许可证；
-- `repo-dossiers/` 中的代码行号与片段引用用于评论与教学；如需转载，请同时遵守原仓库许可证；
-- 靶场中的"恶意样本"均为本仓库自行编写的最小教学 PoC（只写标记文件/本地回显），
-  不包含任何真实恶意代码。

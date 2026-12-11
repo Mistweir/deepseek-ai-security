@@ -1,8 +1,13 @@
 # DeepSeek 开源栈安全解剖
 
+[![ci](https://github.com/Mistweir/deepseek-ai-security/actions/workflows/ci.yml/badge.svg)](https://github.com/Mistweir/deepseek-ai-security/actions/workflows/ci.yml)
+[![pages](https://github.com/Mistweir/deepseek-ai-security/actions/workflows/pages.yml/badge.svg)](https://mistweir.github.io/deepseek-ai-security/)
+[![license: MIT](https://img.shields.io/badge/license-MIT-2dd4bf)](LICENSE)
+
 > 用 **47 个 deepseek-ai 公开仓库**做源码级教材的 AI 安全课程：17 篇课程正文 + 47 份仓库档案 +
 > 15 个离线实验 + **22 关主线靶场 + 4 关新手序章** + 风险登记册 + 离线课程站。
 > 全部**离线、CPU 可跑**，不需要 GPU、不需要下载模型权重。
+> 在线课程站：<https://mistweir.github.io/deepseek-ai-security/>
 
 **核心命题：模型能力不等于系统安全；对齐（alignment）不是安全边界（security boundary）。**
 
@@ -244,7 +249,7 @@ python check_web.py             # 控制台端到端（含真打一关）
 
 ```
 .
-├── README.md / COURSE-OUTLINE.md / CHANGELOG.md / LICENSE
+├── README.md / COURSE-OUTLINE.md / CHANGELOG.md / LICENSE / THIRD-PARTY.md
 ├── docs/                 17 篇课程模块 + 跨域贯通卷
 ├── repo-dossiers/        47 份仓库安全档案
 ├── evidence/             仓库清单、静态扫描热点、敏感信息扫描、行号索引
@@ -273,5 +278,6 @@ python check_web.py             # 控制台端到端（含真打一关）
 本仓库原创内容采用 [MIT 许可证](LICENSE)。课程引用的 DeepSeek 开源仓库代码、README 与商标
 归深度求索及各贡献者所有，仅用于安全教学与技术评论，遵循各仓库自身许可证；
 靶场中的"恶意样本"均为本仓库自行编写的最小教学 PoC。
+第三方内容的完整说明见 [`THIRD-PARTY.md`](THIRD-PARTY.md)。
 
 欢迎 issue / PR，贡献前请读 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
