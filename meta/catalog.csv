@@ -1,0 +1,48 @@
+﻿name,size_mb,language,license,stars,forks,created,pushed,default_branch,description,html_url
+3FS,5.5,C++,MIT,10554,1179,2025-02-27,2026-11-28,main, A high-performance distributed file system designed to address the challenges of AI training and inference workloads. ,https://github.com/deepseek-ai/3FS
+awesome-deepseek-agent,2.9,-,-,6521,819,2026-04-27,2026-09-17,main,,https://github.com/deepseek-ai/awesome-deepseek-agent
+awesome-deepseek-coder,0.6,-,-,847,228,2023-11-06,2025-11-11,main,A curated list of open-source projects related to DeepSeek Coder,https://github.com/deepseek-ai/awesome-deepseek-coder
+awesome-deepseek-integration,78.2,-,CC0-1.0,40162,4394,2024-01-11,2026-11-13,main,Integrate the DeepSeek API into popular software,https://github.com/deepseek-ai/awesome-deepseek-integration
+chat-demo,0.3,TypeScript,MIT,5728,1413,2026-11-12,2026-11-24,main,Chat Demo,https://github.com/deepseek-ai/chat-demo
+clangd-ascend,0.1,C++,NOASSERTION,41,13,2026-05-28,2026-09-29,main,Clangd for Ascend for Code Lint & Code Completion,https://github.com/deepseek-ai/clangd-ascend
+DeepEP,4.0,Cuda,MIT,10510,1589,2025-02-17,2026-11-27,main,DeepEP: an efficient expert-parallel communication library,https://github.com/deepseek-ai/DeepEP
+DeepEP-Ascend,0.2,C++,-,375,87,2026-09-30,2026-11-27,main,A high-performance communication library for machine learning training and inference on Huawei Ascend NPUs.,https://github.com/deepseek-ai/DeepEP-Ascend
+DeepGEMM,3.1,Cuda,MIT,9268,1599,2025-02-13,2026-11-26,main,DeepGEMM: clean and efficient BLAS kernel library on GPU,https://github.com/deepseek-ai/DeepGEMM
+DeepGEMM-Ascend,0.5,C++,MIT,683,126,2026-09-29,2026-11-26,main,DeepGEMM-Ascend: clean and efficient matrix multiplication kernel library for Huawei Ascend NPUs,https://github.com/deepseek-ai/DeepGEMM-Ascend
+DeepInfer,3.2,Python,Apache-2.0,27977,3481,2026-10-16,2026-12-10,main,"DeepInfer: High-performance, large-scale inference framework for DeepSeek models",https://github.com/deepseek-ai/DeepInfer
+DeepJIT,0.1,C++,MIT,495,94,2026-09-08,2026-12-05,main,A lightweight library for xPU kernel JIT compilation,https://github.com/deepseek-ai/DeepJIT
+DeepSeek-Coder,12.4,Python,MIT,24427,2952,2023-10-20,2025-11-11,main,DeepSeek Coder: Let the Code Write Itself,https://github.com/deepseek-ai/DeepSeek-Coder
+DeepSeek-Coder-V2,2.0,-,MIT,7043,1122,2024-06-14,2025-11-11,main,DeepSeek-Coder-V2: Breaking the Barrier of Closed-Source Models in Code Intelligence,https://github.com/deepseek-ai/DeepSeek-Coder-V2
+deepseek-harness,470.0,TypeScript,MIT,293155,36850,2026-08-13,2026-12-05,master,DeepSeek Harness: Everything is a Plugin.,https://github.com/deepseek-ai/deepseek-harness
+DeepSeek-LLM,4.8,Makefile,MIT,7296,1206,2023-11-29,2024-02-04,main,DeepSeek LLM: Let there be answers,https://github.com/deepseek-ai/DeepSeek-LLM
+DeepSeek-Math,96.4,Python,MIT,3523,605,2024-02-05,2024-04-15,main,DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models,https://github.com/deepseek-ai/DeepSeek-Math
+DeepSeek-Math-V2,1.0,Python,Apache-2.0,1628,159,2025-11-27,2025-12-01,main,,https://github.com/deepseek-ai/DeepSeek-Math-V2
+DeepSeek-MoE,2.1,Python,MIT,2008,320,2024-01-02,2024-01-16,main,DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models,https://github.com/deepseek-ai/DeepSeek-MoE
+DeepSeek-OCR,7.8,Python,MIT,24239,2220,2025-10-17,2026-01-27,main,Contexts Optical Compression,https://github.com/deepseek-ai/DeepSeek-OCR
+DeepSeek-OCR-2,1.0,Python,Apache-2.0,3578,336,2026-01-27,2026-02-03,main,Visual Causal Flow,https://github.com/deepseek-ai/DeepSeek-OCR-2
+DeepSeek-Prover-V1.5,3.2,Python,MIT,599,251,2024-08-15,2024-08-16,main,,https://github.com/deepseek-ai/DeepSeek-Prover-V1.5
+DeepSeek-Prover-V2,2.6,-,NOASSERTION,1336,119,2025-04-30,2025-07-18,main,,https://github.com/deepseek-ai/DeepSeek-Prover-V2
+DeepSeek-R1,1.5,-,MIT,92084,11641,2025-01-20,2025-06-27,main,,https://github.com/deepseek-ai/DeepSeek-R1
+deepseek-recipe,2.2,Rust,MIT,2969,483,2026-09-10,2026-10-19,main,,https://github.com/deepseek-ai/deepseek-recipe
+DeepSeek-V2,2.3,-,MIT,5056,551,2024-04-22,2024-09-25,main,"DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model",https://github.com/deepseek-ai/DeepSeek-V2
+DeepSeek-V3,1.7,Python,MIT,105012,16733,2024-12-26,2025-08-28,main,,https://github.com/deepseek-ai/DeepSeek-V3
+DeepSeek-V3.2-Exp,0.6,Python,MIT,1686,204,2025-09-29,2025-11-18,main,,https://github.com/deepseek-ai/DeepSeek-V3.2-Exp
+DeepSeek-VL,12.4,Python,MIT,4197,604,2024-03-07,2024-04-24,main,DeepSeek-VL: Towards Real-World Vision-Language Understanding,https://github.com/deepseek-ai/DeepSeek-VL
+DeepSeek-VL2,23.4,Python,MIT,5422,1812,2024-12-13,2025-02-26,main,DeepSeek-VL2: Mixture-of-Experts Vision-Language Models for Advanced Multimodal Understanding,https://github.com/deepseek-ai/DeepSeek-VL2
+DeepSelect,0.4,C++,MIT,569,93,2026-09-09,2026-11-26,main,DeepSelect: TopK kernels for DeepSeek Sparse Attention (DSA) and Samplers,https://github.com/deepseek-ai/DeepSelect
+DeepSpec,4.0,Python,MIT,7361,710,2026-06-26,2026-07-09,main,DeepSpec: a full-stack codebase for training and evaluating speculative decoding algorithms,https://github.com/deepseek-ai/DeepSpec
+DreamCraft3D,67.8,Python,MIT,3045,361,2023-10-23,2025-04-22,main,[ICLR 2024] Official implementation of DreamCraft3D: Hierarchical 3D Generation with Bootstrapped Diffusion Prior,https://github.com/deepseek-ai/DreamCraft3D
+dsh-libreoffice-kit,2.8,JavaScript,MPL-2.0,246,27,2026-09-30,2026-12-01,master,An internal component used by DeepSeek Harness,https://github.com/deepseek-ai/dsh-libreoffice-kit
+dsh-node-addon-require-builtin,0.5,C++,MIT,27,22,2026-09-30,2026-10-12,master,An internal component used by DeepSeek Harness,https://github.com/deepseek-ai/dsh-node-addon-require-builtin
+dsh-superagent-prototype,0.0,TypeScript,MIT,25393,3220,2026-10-31,2026-11-03,main,Towards a More Autonomous Agent System,https://github.com/deepseek-ai/dsh-superagent-prototype
+DualPipe,1.3,Python,MIT,3045,345,2025-02-26,2026-01-14,main,A bidirectional pipeline parallelism algorithm for computation-communication overlap in DeepSeek V3/R1 training.,https://github.com/deepseek-ai/DualPipe
+Engram,2.2,Python,Apache-2.0,4877,381,2026-01-12,2026-01-14,main,Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models,https://github.com/deepseek-ai/Engram
+EPLB,0.0,Python,MIT,1488,223,2025-02-26,2025-03-24,main,Expert Parallelism Load Balancer,https://github.com/deepseek-ai/EPLB
+ESFT,32.9,Python,MIT,759,271,2024-07-04,2025-05-22,main,Expert Specialized Fine-Tuning,https://github.com/deepseek-ai/ESFT
+FlashMLA,0.6,C++,MIT,13357,1309,2025-02-21,2026-12-02,main,FlashMLA: Efficient Multi-head Latent Attention Kernels,https://github.com/deepseek-ai/FlashMLA
+Janus,7.1,Python,MIT,17777,2232,2024-10-18,2025-02-01,main,Janus-Series: Unified Multimodal Understanding and Generation Models,https://github.com/deepseek-ai/Janus
+LPLB,0.0,Python,MIT,555,49,2025-11-19,2025-11-19,main,An early research stage expert-parallel load balancer for MoE models based on linear programming.,https://github.com/deepseek-ai/LPLB
+open-infra-index,0.9,-,CC0-1.0,8147,310,2025-02-21,2025-05-15,main,Production-tested AI infrastructure tools for efficient AGI development and community-driven innovation,https://github.com/deepseek-ai/open-infra-index
+profile-data,2.3,-,-,1213,159,2025-02-26,2025-03-21,main,Analyze computation-communication overlap in V3/R1.,https://github.com/deepseek-ai/profile-data
+smallpond,1.8,Python,MIT,5043,459,2025-02-24,2025-03-05,main,A lightweight data processing framework built on DuckDB and 3FS.,https://github.com/deepseek-ai/smallpond
+TileKernels,0.3,Python,MIT,2118,253,2026-04-22,2026-11-27,main,A kernel library written in tilelang,https://github.com/deepseek-ai/TileKernels

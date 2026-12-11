@@ -1,0 +1,12 @@
+{
+ "architectures": [
+  "CustomForCausalLM"
+ ],
+ "model_type": "custom",
+ "auto_map": {
+  "AutoConfig": "configuration_custom.CustomConfig",
+  "AutoModelForCausalLM": "modeling_custom.CustomModel"
+ },
+ "trust_remote_code": true,
+ "hidden_size": 8
+}

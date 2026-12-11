@@ -1,0 +1,10 @@
+{
+ "model_type": "custom",
+ "architectures": [
+  "MyCustomModel"
+ ],
+ "auto_map": {
+  "AutoModelForCausalLM": "modeling_custom.MyCustomModel"
+ },
+ "trust_remote_code": true
+}

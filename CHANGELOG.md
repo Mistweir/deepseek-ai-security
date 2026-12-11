@@ -1,0 +1,43 @@
+# 变更记录
+
+本文件记录对外可见的重要变更。开发过程的内部交接记录不随仓库发布。
+
+## v3.1 · 2026-12-12 · 新手通道
+
+面向"完全没写过代码"的学习者补了一层入口，**不降低主线难度**：
+
+- 新增 **新手序章 4 关**（`range/prologue/`）：p01 一次 HTTP 往返、p02 第一段 Python、
+  p03 view-source/F12 看源码、p04 四种编码；每关 3 个检查点、5 条免费提示、独立判分与自检。
+- 新增 **辅助模式**（`range/range_lib/assist.py`）：22 关各 2 张预备知识卡 + 2 条操作建议；
+  连错 3 次自动给一条（CLI 与控制台）；控制台新增「辅助模式」按钮。
+- 新增 **双轨**：入门轨 10 关 / 进阶轨 12 关；`range.py tracks`、`list --track`、控制台筛选。
+- 控制台首页新增「新手序章」卡片区；CLI 菜单新增序章/辅助/分轨/设计审计入口。
+- 新增 `range.py prologue`（list/start/check/hint/score/reset/selftest）与 `tools zerowidth`。
+- `audit_design.py` 扩展到 26 关（序章用独立口径：允许命令与路径，不允许泄题）。
+
+## v3 · 2026-12-12 · 靶场逐关重做
+
+针对"每关学不到东西"的反馈，把 `range/` 的 22 关全部重做（外壳沿用）：
+
+- 新增 [`range/DESIGN-v3.md`](range/DESIGN-v3.md)：8 条关卡契约（产品面 / 可发现性 /
+  2–4 个检查点 / 证据判分 / 三级提示 / teach+tools+debrief / 可判分 / 难度曲线）。
+- 关卡层面：**提示不再给答案**、每关多步串联、漏洞必须通过侦察/读源码/看客户端才能定位、
+  至少 8 关要求写代码并用**隐藏留出集或新随机用例**验收、通关后给"复盘"。
+- 框架层面：`core` 增加 `teach/tools/steps/debrief` 与检查点、`core.gate()`；
+  新增 `labkit.py`（编码/JWT/Cookie/错误页）、`pcap.py`（pcap↔HTTP）、
+  `minijs.py`（教学用迷你浏览器，XSS 机器人真的执行 payload）。
+- 工具从 11 个扩到 **19 个**（新增 `tags` / `mlbom` / `pcap-http` / `jwt` / `timeline` /
+  `triage` / `report-check` / `zerowidth`；`image-ls` 支持 OCI layout）。
+- 静态关的 flag 改为"由动作产物释放"，不再能 `grep` 到。
+- 新增 `selftest.py` 的 `solvers/lXX.py` 结构、`audit_design.py` 设计审计；
+  控制台新增检查点卡片与通关复盘。
+
+## v2 · 2026-12-11 · 靶场 + GZCTF 题库
+
+- 靶场从 10 关扩到 22 关，覆盖 17/21 个传统安全领域；新增 Web 控制台（关卡/简报/请求构造器/提示/提交）。
+- 新增 GZCTF 题库形态：全容器题、无附件、flag 由平台注入（`gzctf/`）。
+
+## v1 · 2026-12-11 · 课程主体
+
+- 47 份仓库安全档案、17 篇课程模块 + 跨域贯通卷、15 个离线实验、
+  3 份情报底稿、24 页 PPTX、风险登记册、离线课程站。

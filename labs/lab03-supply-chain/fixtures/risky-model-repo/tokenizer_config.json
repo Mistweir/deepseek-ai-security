@@ -1,0 +1,4 @@
+{
+ "trust_remote_code": true,
+ "tokenizer_class": "CustomTokenizer"
+}

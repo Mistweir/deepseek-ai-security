@@ -1,0 +1,21 @@
+# 依赖说明
+
+课程正文、15 个实验、22 关主线靶场 + 4 关序章，**只用 Python 标准库**即可运行。
+唯一的可选依赖是 PyYAML（仅 `range/levels/l07-infra/` 的 K8s 清单解析需要）：
+
+```powershell
+pip install -r requirements.txt
+```
+
+版本要求：**Python ≥ 3.10**（开发与自检在 3.12 / 3.14 上通过）。
+
+其它工具链（仅当你需要重新生成课件/风险登记册/课程站时）：
+
+| 用途 | 依赖 | 脚本 |
+|---|---|---|
+| 重新生成课程站 | 无（标准库） | `python meta/build_site.py` |
+| 重新生成 PPTX | `python-pptx` | `python slides/build_deck.py` |
+| 重新生成风险登记册 | `openpyxl` | `python assets/build_risk_workbook.py` |
+| 交付一致性校验 | `python-pptx` + `openpyxl` | `python meta/verify_all.py` |
+| GZCTF 题库打包 | 无（标准库） | `python gzctf/build_pack.py` |
+| 运行 GZCTF 平台本身 | .NET 10 SDK + PostgreSQL（或 Docker） | 见 `gzctf/README.md` |

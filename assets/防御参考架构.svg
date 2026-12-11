@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="880" viewBox="0 0 1280 880" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+  <rect width="1280" height="880" fill="#f8fafc"/>
+  <text x="40" y="54" fill="#0f172a" font-size="30" font-weight="700">AI 系统防御参考架构</text>
+  <text x="40" y="86" fill="#475569" font-size="15">纵深防御 · 零信任 · 最小权限 · 失败关闭 · 人类在环 · 可观测可回滚</text>
+
+  <!-- governance -->
+  <rect x="40" y="110" width="1200" height="86" rx="10" fill="#e0e7ff" stroke="#6366f1"/>
+  <text x="60" y="142" fill="#312e81" font-size="18" font-weight="700">治理层</text>
+  <text x="60" y="170" fill="#3730a3" font-size="13">AI 资产清单 · 模型卡/系统卡 · 风险登记册 · 合规（备案/标识/评估） · 审计 · 培训</text>
+
+  <!-- ops -->
+  <rect x="40" y="210" width="1200" height="86" rx="10" fill="#cffafe" stroke="#0891b2"/>
+  <text x="60" y="242" fill="#164e63" font-size="18" font-weight="700">运营层</text>
+  <text x="60" y="270" fill="#155e75" font-size="13">SIEM · 检测规则 · 红队/回归 · 事件响应 · 演练 · 供应链监控 · KPI</text>
+
+  <!-- app -->
+  <rect x="40" y="310" width="1200" height="86" rx="10" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="60" y="342" fill="#14532d" font-size="18" font-weight="700">应用/Agent 层</text>
+  <text x="60" y="370" fill="#166534" font-size="13">指令来源隔离 · 工具白名单/能力令牌 · 参数校验 · 出站白名单 · 人类审批 · 输出 DLP</text>
+
+  <!-- model -->
+  <rect x="40" y="410" width="1200" height="86" rx="10" fill="#fef3c7" stroke="#d97706"/>
+  <text x="60" y="442" fill="#78350f" font-size="18" font-weight="700">模型层</text>
+  <text x="60" y="470" fill="#92400e" font-size="13">模型准入 · 哈希/签名 · 安全评测 · 后门检测 · 水印 · 版本/回滚</text>
+
+  <!-- inference -->
+  <rect x="40" y="510" width="1200" height="86" rx="10" fill="#dbeafe" stroke="#2563eb"/>
+  <text x="60" y="542" fill="#1e3a8a" font-size="18" font-weight="700">推理层</text>
+  <text x="60" y="570" fill="#1d4ed8" font-size="13">API 网关 · mTLS · 鉴权 · 限流/配额 · 超时 · 输入输出上限 · 多租户 KV cache 隔离</text>
+
+  <!-- infra -->
+  <rect x="40" y="610" width="1200" height="86" rx="10" fill="#fee2e2" stroke="#dc2626"/>
+  <text x="60" y="642" fill="#7f1d1d" font-size="18" font-weight="700">基础设施层</text>
+  <text x="60" y="670" fill="#991b1b" font-size="13">K8s 加固 · 三网分离 · GPU 隔离 · 3FS token 管理 · JIT 缓存隔离 · 镜像签名</text>
+
+  <!-- supply -->
+  <rect x="40" y="710" width="1200" height="86" rx="10" fill="#f3e8ff" stroke="#9333ea"/>
+  <text x="60" y="742" fill="#581c87" font-size="18" font-weight="700">供应链层</text>
+  <text x="60" y="770" fill="#6b21a8" font-size="13">来源白名单 · safetensors-only · SBOM/ML-BOM · 依赖锁定+哈希 · CI 加固 · 制品签名</text>
+
+  <text x="40" y="850" fill="#64748b" font-size="12">每层独立设防；任何一层失败都不应导致整体失守 · 课程资产 2026-12</text>
+</svg>

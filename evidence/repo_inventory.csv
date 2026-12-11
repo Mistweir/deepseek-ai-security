@@ -1,0 +1,44 @@
+﻿repo,files,text_loc,bytes,top_ext,weight_files,dep_files,docker_files,ci_files
+3FS,1276,175880,6504616,.h:523; .cc:466; .txt:73; .rs:44; .toml:33,0,6,0,0
+DeepEP,139,22175,2293491,.cuh:47; .py:43; .hpp:30; .txt:5; (none):4,0,1,0,0
+DeepEP-Ascend,126,18737,919524,.hpp:75; .py:41; (none):3; .cpp:3; .sh:2,0,1,0,0
+DeepGEMM,184,42702,2190570,.cuh:65; .hpp:57; .py:50; .sh:4; (none):3,0,1,0,0
+DeepGEMM-Ascend,121,29703,1564422,.hpp:78; .py:32; (none):4; .cpp:3; .sh:2,0,1,0,0
+DeepInfer,380,71371,3275112,.py:300; .hpp:22; .cpp:19; .sh:11; .pyi:7,0,3,0,0
+DeepJIT,113,13048,585412,.hpp:55; .cu:21; .py:16; .cuh:9; .cpp:7,0,0,0,0
+DeepSeek-Coder,109,19995,47806703,.py:32; .jsonl:28; .png:11; (none):9; .md:9,0,2,0,0
+DeepSeek-Coder-V2,11,696,2782892,(none):2; .svg:2; .png:2; .pdf:1; .md:1,0,0,0,0
+DeepSeek-LLM,23,3318,5388764,(none):8; .jsonl:6; .csv:5; .md:2; .yaml:1,0,1,0,0
+DeepSeek-Math,52,9368,112240990,.py:30; .jsonl:11; (none):3; .json:3; .md:2,0,1,0,0
+DeepSeek-Math-V2,21,1383,1971296,.jsonl:5; .py:4; .json:4; .md:3; .png:2,0,0,0,0
+DeepSeek-MoE,8,693,776027,(none):2; .json:2; .pdf:1; .md:1; .txt:1,0,1,0,0
+DeepSeek-OCR,17,3448,7713744,.py:13; .pdf:1; (none):1; .md:1; .txt:1,0,1,0,0
+DeepSeek-OCR-2,17,3411,1045520,.py:13; .txt:2; .pdf:1; .md:1,0,1,0,0
+DeepSeek-Prover-V1.5,35,3632,4729037,.py:19; (none):4; .jsonl:3; .svg:2; .png:2,0,1,0,0
+DeepSeek-Prover-V2,5,170,2416232,.pdf:1; (none):1; .zip:1; .md:1; .png:1,0,0,0,0
+DeepSeek-R1,4,277,2128105,.pdf:1; (none):1; .md:1; .jpg:1,0,0,0,0
+DeepSeek-V2,16,387,2931577,.png:8; (none):3; .svg:2; .pdf:1; .md:1,0,0,0,0
+DeepSeek-V3,17,1940,394133,.py:5; .json:4; (none):3; .md:2; .png:2,0,1,0,0
+DeepSeek-V3.2-Exp,11,1674,697917,.py:4; .md:2; .jpg:1; .pdf:1; (none):1,0,1,0,0
+DeepSeek-VL,38,4864,1012280,.py:20; (none):8; .png:5; .yaml:1; .toml:1,0,2,0,0
+DeepSelect,124,9368,478853,.cu:80; .py:16; .h:12; .cuh:6; (none):4,0,1,0,0
+DeepSpec,91,15335,10136830,.py:69; .jsonl:12; .sh:4; (none):3; .md:2,0,1,0,0
+DualPipe,11,1459,54327,.py:8; (none):2; .md:1,0,1,0,0
+EPLB,5,231,51987,(none):2; .py:1; .png:1; .md:1,0,0,0,0
+Engram,10,520,2082042,.png:5; .py:1; .pdf:1; (none):1; .md:1,0,0,0,0
+FlashMLA,159,27793,1292834,.asc:36; .cu:28; .h:27; .py:21; .hpp:21,0,1,0,0
+Janus,38,10405,3246945,.py:28; (none):5; .pdf:1; .toml:1; .md:1,0,2,0,0
+LPLB,19,2471,92908,.py:8; (none):4; .yaml:1; .sh:1; .toml:1,0,2,0,0
+TileKernels,185,27721,1229032,.py:179; (none):3; .yaml:1; .toml:1; .md:1,0,1,0,0
+awesome-deepseek-agent,51,4196,151466,.md:51,0,0,0,0
+awesome-deepseek-coder,3,129,53220,.md:2; .png:1,0,0,0,0
+awesome-deepseek-integration,162,11201,2838443,.md:145; .png:9; .svg:6; (none):2,0,0,0,0
+chat-demo,169,22905,725939,.ts:76; .tsx:46; .css:36; .json:4; .md:3,0,2,0,0
+clangd-ascend,29,8092,590641,.asc:6; .sh:5; .h:5; (none):4; .patch:3,0,0,0,0
+deepseek-recipe,139,28137,13910598,.rs:86; .md:16; .toml:12; (none):10; .py:4,0,11,0,0
+dsh-libreoffice-kit,531,43199,3552222,.mjs:200; .patch:118; .ts:97; .json:25; .cc:19,0,11,0,0
+dsh-node-addon-require-builtin,213,13109,529163,.json:47; .md:35; .cc:33; .mts:24; .js:24,0,24,0,0
+dsh-superagent-prototype,216,36792,2601300,.ts:147; .tsx:30; .md:28; .json:4; (none):3,0,2,0,0
+open-infra-index,9,245,896404,.md:3; .jpg:3; .png:2; (none):1,0,0,0,0
+profile-data,4,30,25260436,.json:3; .md:1,0,0,0,0
+smallpond,73,16176,612373,.py:56; .rst:9; (none):4; .in:1; .toml:1,0,1,0,0

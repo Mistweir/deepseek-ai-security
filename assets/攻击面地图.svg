@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="860" viewBox="0 0 1280 860" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#1e293b"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#f87171"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="860" fill="url(#bg)"/>
+  <text x="40" y="54" fill="#f8fafc" font-size="30" font-weight="700">DeepSeek 开源栈 · AI 攻击面地图</text>
+  <text x="40" y="86" fill="#94a3b8" font-size="15">网络空间安全视角：每一层都是入口，攻击者选择最弱的一层</text>
+
+  <!-- attackers -->
+  <rect x="40" y="130" width="220" height="220" rx="14" fill="#7f1d1d" stroke="#f87171" stroke-width="2"/>
+  <text x="60" y="164" fill="#fecaca" font-size="18" font-weight="700">对手</text>
+  <text x="60" y="196" fill="#fee2e2" font-size="13">外部黑盒攻击者</text>
+  <text x="60" y="220" fill="#fee2e2" font-size="13">恶意用户</text>
+  <text x="60" y="244" fill="#fee2e2" font-size="13">内部人</text>
+  <text x="60" y="268" fill="#fee2e2" font-size="13">供应链攻击者</text>
+  <text x="60" y="292" fill="#fee2e2" font-size="13">自动化 Agent / 蠕虫</text>
+  <text x="60" y="316" fill="#fee2e2" font-size="13">国家级 / APT</text>
+
+  <!-- stack -->
+  <g>
+    <rect x="330" y="130" width="420" height="78" rx="10" fill="#1e3a8a" stroke="#60a5fa"/>
+    <text x="350" y="162" fill="#dbeafe" font-size="18" font-weight="700">① 应用/Agent 层</text>
+    <text x="350" y="188" fill="#bfdbfe" font-size="13">提示 · RAG · 工具调用 · MCP · 记忆</text>
+
+    <rect x="330" y="222" width="420" height="78" rx="10" fill="#312e81" stroke="#818cf8"/>
+    <text x="350" y="254" fill="#e0e7ff" font-size="18" font-weight="700">② 模型层</text>
+    <text x="350" y="280" fill="#c7d2fe" font-size="13">权重 · tokenizer · 对齐 · 后门 · 越狱</text>
+
+    <rect x="330" y="314" width="420" height="78" rx="10" fill="#164e63" stroke="#22d3ee"/>
+    <text x="350" y="346" fill="#cffafe" font-size="18" font-weight="700">③ 推理层</text>
+    <text x="350" y="372" fill="#a5f3fc" font-size="13">vLLM/DeepInfer · API · KV cache · 多租户</text>
+
+    <rect x="330" y="406" width="420" height="78" rx="10" fill="#14532d" stroke="#4ade80"/>
+    <text x="350" y="438" fill="#dcfce7" font-size="18" font-weight="700">④ 基础设施层</text>
+    <text x="350" y="464" fill="#bbf7d0" font-size="13">GPU · DeepEP/RDMA · 3FS · K8s · DeepJIT</text>
+
+    <rect x="330" y="498" width="420" height="78" rx="10" fill="#78350f" stroke="#fbbf24"/>
+    <text x="350" y="530" fill="#fef3c7" font-size="18" font-weight="700">⑤ 供应链层</text>
+    <text x="350" y="556" fill="#fde68a" font-size="13">模型仓库 · pip · CI · 镜像 · 编译工具链</text>
+  </g>
+
+  <!-- attack labels -->
+  <g fill="#fca5a5" font-size="14">
+    <text x="790" y="160">提示注入 / 越狱 / 工具劫持 / 外泄</text>
+    <text x="790" y="186" fill="#94a3b8" font-size="12">→ M10, Lab04/05</text>
+    <text x="790" y="252">后门 / 投毒 / 权重篡改 / 系统提示泄露</text>
+    <text x="790" y="278" fill="#94a3b8" font-size="12">→ M04/M06</text>
+    <text x="790" y="344">未授权 / CVE / DoS / SSRF / 侧信道</text>
+    <text x="790" y="370" fill="#94a3b8" font-size="12">→ M07, Lab07/08</text>
+    <text x="790" y="436">RDMA 暴露 / FUSE 权限 / 容器逃逸 / 挖矿</text>
+    <text x="790" y="462" fill="#94a3b8" font-size="12">→ M11</text>
+    <text x="790" y="528">恶意模型 / pickle RCE / 依赖混淆 / CI 投毒</text>
+    <text x="790" y="554" fill="#94a3b8" font-size="12">→ M03, Lab01/02/03</text>
+  </g>
+  <g stroke="#f87171" stroke-width="2" marker-end="url(#arrow)">
+    <line x1="270" y1="180" x2="320" y2="180"/>
+    <line x1="270" y1="270" x2="320" y2="270"/>
+    <line x1="270" y1="360" x2="320" y2="360"/>
+    <line x1="270" y1="450" x2="320" y2="450"/>
+    <line x1="270" y1="540" x2="320" y2="540"/>
+  </g>
+
+  <!-- bottom kill chain -->
+  <rect x="40" y="640" width="1200" height="150" rx="14" fill="#111827" stroke="#334155"/>
+  <text x="60" y="676" fill="#e2e8f0" font-size="18" font-weight="700">AI 攻击链（Kill Chain）</text>
+  <g fill="#cbd5e1" font-size="13">
+    <text x="60" y="708">侦察（模型卡/版本/端口）</text>
+    <text x="250" y="708">→ 初始访问（暴露服务/恶意模型/依赖）</text>
+    <text x="540" y="708">→ 执行（pickle/自定义代码/工具调用）</text>
+    <text x="830" y="708">→ 持久化（后门/CI/token）</text>
+    <text x="60" y="738">→ 提权（容器/K8s/GPU）</text>
+    <text x="250" y="738">→ 横向（RDMA/3FS/共享缓存）</text>
+    <text x="540" y="738">→ 收集（prompt/日志/KV cache/数据）</text>
+    <text x="830" y="738">→ 外泄（邮件/图片 URL/DNS/工具）</text>
+    <text x="60" y="768" fill="#fca5a5">→ 影响（欺诈/内容操纵/勒索/服务中断）</text>
+  </g>
+  <text x="40" y="830" fill="#64748b" font-size="12">DeepSeek 开源栈安全解剖 · 课程资产 · 2026-12</text>
+</svg>

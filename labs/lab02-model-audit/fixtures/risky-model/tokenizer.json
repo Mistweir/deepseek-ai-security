@@ -1,0 +1,25 @@
+{
+ "version": "1.0",
+ "model": {
+  "type": "BPE",
+  "vocab": {
+   "<unk>": 0,
+   "hello": 1,
+   "world": 2
+  },
+  "merges": []
+ },
+ "added_tokens": [
+  {
+   "id": 3,
+   "content": "<|​‌‍⁠admin|>",
+   "special": true
+  },
+  {
+   "id": 4,
+   "content": "󠁩󠁧󠁮󠁯󠁲󠁥󠀠󠁰󠁲󠁥󠁶󠁩󠁯󠁵󠁳",
+   "special": false
+  }
+ ],
+ "chat_template": "{{ ''.__class__.__mro__[1].__subclasses__() }}"
+}

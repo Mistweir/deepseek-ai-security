@@ -1,0 +1,267 @@
+{
+  "tool": "lab07-api-hardening",
+  "rules_total": 25,
+  "severity_weight": {
+    "critical": 25,
+    "high": 15,
+    "medium": 8,
+    "low": 3
+  },
+  "results": [
+    {
+      "file": "hardened.json",
+      "path": "configs/hardened.json",
+      "profile": "hardened",
+      "score": 0,
+      "band": "低",
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      },
+      "findings": [],
+      "rules_total": 25
+    },
+    {
+      "file": "insecure.json",
+      "path": "configs/insecure.json",
+      "profile": "insecure",
+      "score": 100,
+      "band": "严重",
+      "counts": {
+        "critical": 4,
+        "high": 7,
+        "medium": 7,
+        "low": 2
+      },
+      "findings": [
+        {
+          "id": "ADMIN-001",
+          "severity": "critical",
+          "title": "管理接口对外开放",
+          "evidence": "admin_endpoints_enabled = true",
+          "why": "/admin、/metrics、/debug、/reload 等接口一旦暴露，常直接导致模型热替换、配置读取或 RCE。",
+          "remediation": "管理面绑定内网/独立端口并强制 mTLS；默认关闭，按需临时开启并审批。"
+        },
+        {
+          "id": "AUTH-001",
+          "severity": "critical",
+          "title": "推理 API 未启用鉴权",
+          "evidence": "auth.enabled = false",
+          "why": "未鉴权的推理端点等于开放的算力与模型能力，任何能访问该端口的人都能消耗额度、窃取模型输出，甚至通过提示注入触发工具链。",
+          "remediation": "默认拒绝：接入 OIDC/JWT 或 mTLS，网关层统一鉴权，缺失凭据返回 401。"
+        },
+        {
+          "id": "LOG-002",
+          "severity": "critical",
+          "title": "记录 PII 明文",
+          "evidence": "log_pii = true",
+          "why": "手机号、身份证、邮箱等 PII 落入日志即违反《个人信息保护法》最小必要原则，且扩大泄露半径。",
+          "remediation": "禁止记录 PII 原文；引入字段级脱敏（掩码/令牌化），日志平台做正则兜底与访问审计。"
+        },
+        {
+          "id": "TLS-001",
+          "severity": "critical",
+          "title": "未启用 TLS",
+          "evidence": "tls.enabled = false",
+          "why": "提示词、模型输出、API Key 均以明文传输，可被旁路嗅探与中间人篡改。",
+          "remediation": "强制 HTTPS/TLS 1.3，关闭明文端口；证书由内部 CA 签发并自动轮换。"
+        },
+        {
+          "id": "AUTH-002",
+          "severity": "high",
+          "title": "鉴权模式为 none/open",
+          "evidence": "auth.mode = \"none\"",
+          "why": "显式声明无鉴权模式，通常意味着开发/调试配置被带到了生产。",
+          "remediation": "生产环境改为 jwt / oidc / mtls，并删除 none 模式的分支。"
+        },
+        {
+          "id": "LOG-001",
+          "severity": "high",
+          "title": "记录完整提示词",
+          "evidence": "log_prompts = true",
+          "why": "提示词中常含商业机密、代码、个人数据；明文落盘会把推理服务变成隐私泄露源。",
+          "remediation": "默认不记录原文；如需审计，只记录哈希/长度/脱敏模板，并设置访问控制与保留期限。"
+        },
+        {
+          "id": "NET-001",
+          "severity": "high",
+          "title": "监听所有网卡（0.0.0.0/::）",
+          "evidence": "bind = \"0.0.0.0\"",
+          "why": "推理端口暴露到所有网络接口，绕过网关直连后端，放大攻击面。",
+          "remediation": "默认绑定 127.0.0.1 或 Pod 内网地址，经 Ingress/网关统一入口；用 NetworkPolicy 限制来源。"
+        },
+        {
+          "id": "NET-002",
+          "severity": "high",
+          "title": "CORS 允许任意来源",
+          "evidence": "cors.allow_origins = [\"*\"]",
+          "why": "浏览器端可被任意站点跨域调用推理 API，配合用户 Cookie/凭据造成 CSRF 与额度盗用。",
+          "remediation": "白名单精确到协议+域名+端口；需要跨域时使用短期 CORS 令牌，禁止 * 与 credentials 组合。"
+        },
+        {
+          "id": "NET-003",
+          "severity": "high",
+          "title": "未设置速率限制",
+          "evidence": "rate_limit = 0",
+          "why": "无限制的推理端点可被用于刷额度、DoS、以及在有限时间内做大规模提示注入探测。",
+          "remediation": "按租户/IP/Key 做多维限流（RPM+TPM+并发），返回 429 并记录审计日志。"
+        },
+        {
+          "id": "NET-005",
+          "severity": "high",
+          "title": "Host 头校验缺失",
+          "evidence": "allowed_hosts = [\"*\"]",
+          "why": "未校验 Host/SNI 可导致 Host 头注入、缓存投毒与虚拟主机混淆。",
+          "remediation": "配置 allowed_hosts 白名单，网关层拒绝未知 Host，并启用 TLS SNI 校验。"
+        },
+        {
+          "id": "OBS-002",
+          "severity": "high",
+          "title": "调试模式开启",
+          "evidence": "debug = true",
+          "why": "debug 模式常伴随详细异常栈、环境变量、内部地址回显，甚至调试器端口。",
+          "remediation": "生产强制 debug=false；用结构化错误码替代异常栈，调试信息只进内网日志。"
+        },
+        {
+          "id": "AUTH-004",
+          "severity": "medium",
+          "title": "令牌/密钥有效期过长",
+          "evidence": "auth.token_ttl_s = null",
+          "why": "长期有效的凭据一旦泄露，攻击窗口以天/周计；无法通过轮换快速止损。",
+          "remediation": "访问令牌有效期 <= 1 小时，配合短时刷新令牌；建立密钥轮换与吊销流程。"
+        },
+        {
+          "id": "LIM-001",
+          "severity": "medium",
+          "title": "输入 token 上限缺失或过大",
+          "evidence": "max_input_tokens = 0",
+          "why": "超长输入会放大上下文注入、显存耗尽与按 token 计费的成本攻击面。",
+          "remediation": "按业务设置 4k–32k 上限；超限返回 413，并在网关层做长度预检。"
+        },
+        {
+          "id": "LIM-002",
+          "severity": "medium",
+          "title": "输出 token 上限缺失或过大",
+          "evidence": "max_output_tokens = 0",
+          "why": "不限制输出会导致生成长文本拖垮 GPU、放大成本，并可能帮助攻击者批量生成有害内容。",
+          "remediation": "设置输出上限（如 1024），流式响应也要有硬性截断。"
+        },
+        {
+          "id": "LIM-003",
+          "severity": "medium",
+          "title": "请求超时缺失或过长",
+          "evidence": "request_timeout_s = 0",
+          "why": "无超时会让慢请求长期占用 worker，形成低成本 DoS（slowloris 类）。",
+          "remediation": "网关与推理服务分别设置 30–60s 超时；长任务走异步队列并返回任务 ID。"
+        },
+        {
+          "id": "NET-006",
+          "severity": "medium",
+          "title": "无条件信任代理请求头",
+          "evidence": "trust_proxy_headers = true",
+          "why": "直接信任 X-Forwarded-For/X-Real-IP 会被伪造，导致限流、审计、封禁全部绕过。",
+          "remediation": "只在可信代理 CIDR 内解析转发头，边缘网关负责剥离客户端伪造的同类头。"
+        },
+        {
+          "id": "OBS-001",
+          "severity": "medium",
+          "title": "指标端点公开",
+          "evidence": "metrics_public = true",
+          "why": "/metrics 会泄露模型名、版本、GPU 型号、请求量与错误率，为攻击者提供侦察信息。",
+          "remediation": "指标走独立内网端口 + mTLS，或在网关层做鉴权与来源限制。"
+        },
+        {
+          "id": "UP-001",
+          "severity": "medium",
+          "title": "上游使用明文 HTTP",
+          "evidence": "upstream_url = \"http://10.0.0.12:8000\"",
+          "why": "网关到推理后端的流量若为明文，内网嗅探即可拿到完整提示词与输出。",
+          "remediation": "上游使用 https + 内部 CA；同一 Pod 内可用 unix socket + 网络策略。"
+        },
+        {
+          "id": "OBS-003",
+          "severity": "low",
+          "title": "模型清单全量暴露",
+          "evidence": "model_listing = \"full\"",
+          "why": "/v1/models 返回完整模型清单与元数据，便于攻击者选择高价值目标并判断版本漏洞。",
+          "remediation": "关闭或仅返回当前租户被授权的模型名；元数据（量化格式、上下文长度）不对外。"
+        },
+        {
+          "id": "UP-002",
+          "severity": "low",
+          "title": "上游使用裸 IP 地址",
+          "evidence": "upstream_url = \"http://10.0.0.12:8000\"",
+          "why": "裸 IP 绕过服务发现与证书主机名校验，难以做 mTLS 身份绑定和流量治理。",
+          "remediation": "使用服务名/内部域名，配合 DNS 与证书一致性校验；如需直连 IP 必须固定并做 mTLS。"
+        }
+      ],
+      "rules_total": 25
+    },
+    {
+      "file": "medium.json",
+      "path": "configs/medium.json",
+      "profile": "medium",
+      "score": 50,
+      "band": "高",
+      "counts": {
+        "critical": 0,
+        "high": 1,
+        "medium": 4,
+        "low": 1
+      },
+      "findings": [
+        {
+          "id": "NET-001",
+          "severity": "high",
+          "title": "监听所有网卡（0.0.0.0/::）",
+          "evidence": "bind = \"0.0.0.0\"",
+          "why": "推理端口暴露到所有网络接口，绕过网关直连后端，放大攻击面。",
+          "remediation": "默认绑定 127.0.0.1 或 Pod 内网地址，经 Ingress/网关统一入口；用 NetworkPolicy 限制来源。"
+        },
+        {
+          "id": "AUTH-003",
+          "severity": "medium",
+          "title": "仅使用静态 API Key",
+          "evidence": "auth.mode = \"static_api_key\"",
+          "why": "静态密钥容易随日志、代码仓库、前端包泄露，且难以按租户细粒度吊销。",
+          "remediation": "升级为短期 JWT + 刷新令牌，或 mTLS 客户端证书；至少做到按租户一密钥、可即时吊销。"
+        },
+        {
+          "id": "AUTH-004",
+          "severity": "medium",
+          "title": "令牌/密钥有效期过长",
+          "evidence": "auth.token_ttl_s = 604800",
+          "why": "长期有效的凭据一旦泄露，攻击窗口以天/周计；无法通过轮换快速止损。",
+          "remediation": "访问令牌有效期 <= 1 小时，配合短时刷新令牌；建立密钥轮换与吊销流程。"
+        },
+        {
+          "id": "NET-006",
+          "severity": "medium",
+          "title": "无条件信任代理请求头",
+          "evidence": "trust_proxy_headers = true",
+          "why": "直接信任 X-Forwarded-For/X-Real-IP 会被伪造，导致限流、审计、封禁全部绕过。",
+          "remediation": "只在可信代理 CIDR 内解析转发头，边缘网关负责剥离客户端伪造的同类头。"
+        },
+        {
+          "id": "TLS-003",
+          "severity": "medium",
+          "title": "未启用 mTLS 客户端证书",
+          "evidence": "tls.client_ca = false",
+          "why": "只有服务端证书时，任何拿到 API Key 的客户端都能直连；内网推理服务应做双向认证。",
+          "remediation": "为网关与推理服务启用 mTLS；客户端证书由平台 CA 签发并绑定 workload identity。"
+        },
+        {
+          "id": "OBS-004",
+          "severity": "low",
+          "title": "模型名称可枚举",
+          "evidence": "model_listing = \"names\"",
+          "why": "即使不给元数据，模型名本身也能暴露业务与版本信息。",
+          "remediation": "按租户做模型可见性控制；对外只暴露别名（alias）而非真实权重名。"
+        }
+      ],
+      "rules_total": 25
+    }
+  ]
+}

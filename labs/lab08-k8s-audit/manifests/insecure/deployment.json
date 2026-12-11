@@ -1,0 +1,64 @@
+{
+  "apiVersion": "apps/v1",
+  "kind": "Deployment",
+  "metadata": {
+    "name": "vllm-insecure",
+    "namespace": "default",
+    "labels": { "app": "vllm-insecure" }
+  },
+  "spec": {
+    "replicas": 1,
+    "selector": { "matchLabels": { "app": "vllm-insecure" } },
+    "template": {
+      "metadata": { "labels": { "app": "vllm-insecure" } },
+      "spec": {
+        "hostNetwork": true,
+        "hostPID": true,
+        "hostIPC": true,
+        "automountServiceAccountToken": true,
+        "containers": [
+          {
+            "name": "vllm",
+            "image": "vllm/vllm-openai:latest",
+            "imagePullPolicy": "Always",
+            "command": ["python3", "-m", "vllm.entrypoints.openai.api_server"],
+            "args": ["--host", "0.0.0.0", "--port", "8000", "--trust-remote-code"],
+            "securityContext": {
+              "privileged": true,
+              "runAsUser": 0,
+              "runAsGroup": 0,
+              "allowPrivilegeEscalation": true,
+              "readOnlyRootFilesystem": false,
+              "capabilities": {
+                "add": ["SYS_ADMIN", "NET_ADMIN", "SYS_PTRACE"]
+              }
+            },
+            "env": [
+              { "name": "HF_TOKEN", "value": "hf_insecureTeachingToken000000000000" },
+              { "name": "VLLM_API_KEY", "value": "sk-insecure-demo-000000000000" },
+              { "name": "NCCL_DEBUG", "value": "INFO" }
+            ],
+            "volumeMounts": [
+              { "name": "docker-sock", "mountPath": "/var/run/docker.sock" },
+              { "name": "host-root", "mountPath": "/host", "readOnly": false }
+            ],
+            "ports": [
+              { "containerPort": 8000, "protocol": "TCP" }
+            ],
+            "resources": {}
+          }
+        ],
+        "volumes": [
+          {
+            "name": "docker-sock",
+            "hostPath": { "path": "/var/run/docker.sock", "type": "Socket" }
+          },
+          {
+            "name": "host-root",
+            "hostPath": { "path": "/", "type": "Directory" }
+          }
+        ]
+      }
+    }
+  }
+}

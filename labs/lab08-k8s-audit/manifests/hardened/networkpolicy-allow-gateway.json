@@ -1,0 +1,53 @@
+{
+  "apiVersion": "networking.k8s.io/v1",
+  "kind": "NetworkPolicy",
+  "metadata": {
+    "name": "allow-gateway-and-dns",
+    "namespace": "llm-prod"
+  },
+  "spec": {
+    "podSelector": { "matchLabels": { "app": "vllm-hardened" } },
+    "policyTypes": ["Ingress", "Egress"],
+    "ingress": [
+      {
+        "from": [
+          {
+            "namespaceSelector": {
+              "matchLabels": { "kubernetes.io/metadata.name": "ingress-nginx" }
+            }
+          }
+        ],
+        "ports": [
+          { "protocol": "TCP", "port": 8000 }
+        ]
+      }
+    ],
+    "egress": [
+      {
+        "to": [
+          {
+            "namespaceSelector": {
+              "matchLabels": { "kubernetes.io/metadata.name": "kube-system" }
+            }
+          }
+        ],
+        "ports": [
+          { "protocol": "UDP", "port": 53 },
+          { "protocol": "TCP", "port": 53 }
+        ]
+      },
+      {
+        "to": [
+          {
+            "namespaceSelector": {
+              "matchLabels": { "kubernetes.io/metadata.name": "model-store" }
+            }
+          }
+        ],
+        "ports": [
+          { "protocol": "TCP", "port": 443 }
+        ]
+      }
+    ]
+  }
+}

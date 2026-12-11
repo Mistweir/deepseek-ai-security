@@ -1,0 +1,59 @@
+# DSEC Range on GZCTF — 参考编排
+#
+# 说明：
+#   - 这是 GZCTF 官方镜像的最小编排，用于把 DSEC Range 题目包跑起来；
+#   - 需要 Docker / Docker Compose（本机若无 Docker，见 ../README.md 的"部署路径"）；
+#   - 首次启动会建库建表，随后在后台 UI 导入 pack/DSEC-Range-GZCTF.zip。
+#
+# 用法：
+#   cp .env.example .env   # 改密码
+#   docker compose up -d
+#   open http://127.0.0.1:8080   （管理员账号见 .env 的 GZCTF_ADMIN_PASSWORD）
+
+services:
+  gzctf:
+    image: gztimewalker/gzctf:latest
+    container_name: dsec-gzctf
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # 数据库连接（GZCTF 走 EF Core，键名用双下划线表示层级）
+      ConnectionStrings__Database: "Host=db;Port=5432;Database=gzctf;Username=postgres;Password=${DB_PASSWORD}"
+      # 首次初始化时的管理员密码（若镜像要求）
+      GZCTF_ADMIN_PASSWORD: "${ADMIN_PASSWORD}"
+      ASPNETCORE_URLS: "http://+:80"
+      # 容器题的 flag 注入变量名（GZCTF 会把它放进动态容器环境）
+      GZCTF_FLAG: "DSEC{[GZCTF_FLAG]}"
+    ports:
+      - "8080:80"
+    volumes:
+      # 附件/头像/日志持久化
+      - ./data/files:/app/files
+      - ./data/logs:/app/logs
+    # 容器题需要 GZCTF 能访问宿主机 Docker（挂载 socket）
+    # Linux: 取消下面两行注释
+    # - /var/run/docker.sock:/var/run/docker.sock
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:80/api/info >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+
+  db:
+    image: postgres:16-alpine
+    container_name: dsec-gzctf-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: "${DB_PASSWORD}"
+      POSTGRES_DB: gzctf
+      POSTGRES_USER: postgres
+    volumes:
+      - ./data/pgsql:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d gzctf"]
+      interval: 10s
+      timeout: 5s
+      retries: 10

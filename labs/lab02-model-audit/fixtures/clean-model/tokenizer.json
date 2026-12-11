@@ -1,0 +1,14 @@
+{
+ "version": "1.0",
+ "model": {
+  "type": "BPE",
+  "vocab": {
+   "<unk>": 0,
+   "hello": 1,
+   "world": 2
+  },
+  "merges": []
+ },
+ "added_tokens": [],
+ "chat_template": "{% for m in messages %}{{ m.role }}: {{ m.content }}\n{% endfor %}"
+}

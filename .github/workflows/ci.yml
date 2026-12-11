@@ -1,0 +1,51 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  range:
+    name: 靶场（序章 4 关 + 主线 22 关）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 安装可选依赖（仅 l07 需要 PyYAML）
+        run: python -m pip install --quiet pyyaml
+      - name: 设计审计（契约 / 提示不泄题 / 物料无明文 flag）
+        run: python range/audit_design.py
+      - name: 序章自检（p01–p04）
+        run: python range.py prologue selftest
+        working-directory: range
+      - name: 主线自检（除 l19 外 21 关）
+        run: >
+          python selftest.py
+          l00 l01 l02 l03 l04 l05 l06 l07 l08 l09 l10 l11 l12 l13 l14 l15 l16 l17 l18 l20 l21
+        working-directory: range
+      - name: 主线自检 l19（计时关，CI 机器噪声大，允许失败）
+        # l19 依赖响应时间测量；共享 runner 上可能偏慢。失败不代表关卡坏了，
+        # 本地跑 `python selftest.py l19` 复核即可。
+        run: python selftest.py l19
+        working-directory: range
+        continue-on-error: true
+      - name: 控制台端到端（含序章、辅助模式、真打 l01）
+        run: python check_web.py
+        working-directory: range
+
+  docs:
+    name: 交付一致性
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 安装校验依赖
+        run: python -m pip install --quiet pyyaml python-pptx openpyxl
+      - name: 上传前自检（体积/路径/flag/链接）
+        run: python meta/check_repo.py
+      - name: 交付一致性（文档/档案/实验/PPTX/XLSX/站点/靶场）
+        run: python meta/verify_all.py

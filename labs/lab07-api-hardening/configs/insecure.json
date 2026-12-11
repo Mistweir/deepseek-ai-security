@@ -1,0 +1,31 @@
+{
+  "profile": "insecure",
+  "description": "教学反例：一个把推理 API 直接暴露在公网、且关闭了全部安全控制的配置",
+  "bind": "0.0.0.0",
+  "auth": {
+    "enabled": false,
+    "mode": "none",
+    "token_ttl_s": null
+  },
+  "tls": {
+    "enabled": false,
+    "min_version": null,
+    "client_ca": false
+  },
+  "cors": {
+    "allow_origins": ["*"]
+  },
+  "rate_limit": 0,
+  "max_input_tokens": 0,
+  "max_output_tokens": 0,
+  "request_timeout_s": 0,
+  "admin_endpoints_enabled": true,
+  "metrics_public": true,
+  "debug": true,
+  "model_listing": "full",
+  "log_prompts": true,
+  "log_pii": true,
+  "upstream_url": "http://10.0.0.12:8000",
+  "trust_proxy_headers": true,
+  "allowed_hosts": ["*"]
+}

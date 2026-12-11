@@ -1,0 +1,32 @@
+﻿============================================================
+DeepSeek 开源栈安全课程 · 环境自检
+============================================================
+Python      : 3.12.14
+Platform    : Windows-10-10.0.19045-SP0
+Executable  : C:\Users\Administrator\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe
+numpy       : 2.3.5
+
+实验清单：
+  lab00-environment                README=Y expected=Y
+  lab01-pickle-rce                 README=Y expected=Y
+  lab02-model-audit                README=Y expected=Y
+  lab03-supply-chain               README=Y expected=Y
+  lab04-prompt-injection           README=Y expected=Y
+  lab05-agent-tool-hijack          README=Y expected=Y
+  lab06-unicode-injection          README=Y expected=Y
+  lab07-api-hardening              README=Y expected=Y
+  lab08-k8s-audit                  README=Y expected=Y
+  lab09-data-poisoning             README=Y expected=Y
+  lab10-membership-inference       README=Y expected=Y
+  lab11-code-security              README=Y expected=Y
+  lab12-redteam-harness            README=Y expected=Y
+  lab13-watermark                  README=Y expected=Y
+  lab14-log-forensics              README=Y expected=Y
+
+必备第三方依赖：无（仅标准库 + numpy）
+
+合规确认（请阅读并遵守）：
+  1. 只对自有/获授权系统测试；
+  2. 所有实验使用合成数据/合成模型文件；
+  3. 不将攻击代码用于未授权系统；
+  4. 发现真实漏洞遵循负责任披露。

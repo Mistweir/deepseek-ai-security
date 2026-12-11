@@ -1,0 +1,11 @@
+# 构建与运行产物（不要提交）
+_deps/
+_src/
+_src2/
+_ref/
+pack/_stage/
+pack/_bundle_*/
+pack/*.zip
+deploy/data/
+flags.json
+__pycache__/

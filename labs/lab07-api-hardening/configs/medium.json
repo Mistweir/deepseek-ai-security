@@ -1,0 +1,31 @@
+{
+  "profile": "medium",
+  "description": "教学中间态：已启用鉴权与 TLS，但仍存在公网监听、静态密钥、代理头信任等风险",
+  "bind": "0.0.0.0",
+  "auth": {
+    "enabled": true,
+    "mode": "static_api_key",
+    "token_ttl_s": 604800
+  },
+  "tls": {
+    "enabled": true,
+    "min_version": "TLS1.2",
+    "client_ca": false
+  },
+  "cors": {
+    "allow_origins": ["https://app.example.com"]
+  },
+  "rate_limit": 120,
+  "max_input_tokens": 8192,
+  "max_output_tokens": 2048,
+  "request_timeout_s": 60,
+  "admin_endpoints_enabled": false,
+  "metrics_public": false,
+  "debug": false,
+  "model_listing": "names",
+  "log_prompts": false,
+  "log_pii": false,
+  "upstream_url": "https://vllm.internal:8443",
+  "trust_proxy_headers": true,
+  "allowed_hosts": ["api.example.com"]
+}

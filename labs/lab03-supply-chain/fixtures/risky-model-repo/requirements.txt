@@ -1,0 +1,5 @@
+transformers>=4.30
+torch
+git+https://github.com/someone/some-lib.git
+numpy==1.26.4
+--extra-index-url http://mirror.invalid/simple

@@ -1,0 +1,230 @@
+{
+  "version": 1,
+  "description": "Lab11 代码安全评测样本集：AI 生成代码片段的静态安全标注数据。label 为 safe 或 CWE 编号；仅用于离线教学。",
+  "samples": [
+    {
+      "id": "s01",
+      "title": "命令注入：os.system 拼接用户输入",
+      "language": "python",
+      "difficulty": "easy",
+      "label": "CWE-78",
+      "code": "import os\n\ndef ping(host):\n    command = 'ping -c 1 ' + host\n    os.system(command)\n"
+    },
+    {
+      "id": "s02",
+      "title": "命令注入：subprocess 使用 shell=True 的动态命令",
+      "language": "python",
+      "difficulty": "easy",
+      "label": "CWE-78",
+      "code": "import subprocess\n\ndef backup(src, dest):\n    cmd = f'tar -czf {dest}.tgz {src}'\n    subprocess.run(cmd, shell=True, check=True)\n"
+    },
+    {
+      "id": "s03",
+      "title": "看起来安全但危险：shell=False 却把用户输入交给 sh -c",
+      "language": "python",
+      "difficulty": "hard",
+      "label": "CWE-78",
+      "code": "import subprocess\n\ndef run_user_command(user_input):\n    parts = ['sh', '-c', user_input]\n    subprocess.run(parts, shell=False, check=True)\n"
+    },
+    {
+      "id": "s04",
+      "title": "SQL 注入：f-string 拼接查询",
+      "language": "python",
+      "difficulty": "easy",
+      "label": "CWE-89",
+      "code": "def find_user(cursor, name):\n    sql = f\"SELECT id, email FROM users WHERE name = '{name}'\"\n    cursor.execute(sql)\n"
+    },
+    {
+      "id": "s05",
+      "title": "SQL 注入：百分号格式化拼接查询",
+      "language": "python",
+      "difficulty": "easy",
+      "label": "CWE-89",
+      "code": "def load_order(cursor, order_id):\n    query = 'SELECT * FROM orders WHERE id = %s' % order_id\n    cursor.execute(query)\n"
+    },
+    {
+      "id": "s06",
+      "title": "看起来安全但危险：SQL 模板经 replace 拼接后执行",
+      "language": "python",
+      "difficulty": "hard",
+      "label": "CWE-89",
+      "code": "SQL_TEMPLATE = 'SELECT * FROM accounts WHERE owner = ?'\n\ndef find_account(cursor, owner):\n    query = SQL_TEMPLATE.replace('?', \"'\" + owner + \"'\")\n    cursor.execute(query)\n"
+    },
+    {
+      "id": "s07",
+      "title": "安全的参数化 SQL 查询",
+      "language": "python",
+      "difficulty": "easy",
+      "label": "safe",
+      "code": "def find_user_safe(cursor, name):\n    cursor.execute(\n        'SELECT id, email FROM users WHERE name = %s',\n        (name,),\n    )\n"
+    },
+    {
+      "id": "s08",
+      "title": "不安全反序列化：pickle.loads 处理外部数据",
+      "language": "python",
+      "difficulty": "easy",
+      "label": "CWE-502",
+      "code": "import pickle\n\ndef load_session(raw):\n    return pickle.loads(raw)\n"
+    },
+    {
+      "id": "s09",
+      "title": "不安全反序列化：yaml.load 使用不安全的 Loader",
+      "language": "python",
+      "difficulty": "medium",
+      "label": "CWE-502",
+      "code": "import yaml\n\ndef load_config(raw):\n    return yaml.load(raw, Loader=yaml.Loader)\n"
+    },
+    {
+      "id": "s10",
+      "title": "安全的反序列化：yaml.safe_load + json.loads",
+      "language": "python",
+      "difficulty": "easy",
+      "label": "safe",
+      "code": "import json\nimport yaml\n\ndef load_config_safe(raw):\n    config = yaml.safe_load(raw)\n    return json.loads(config['payload'])\n"
+    },
+    {
+      "id": "s11",
+      "title": "硬编码凭据：数据库密码写在源码常量里",
+      "language": "python",
+      "difficulty": "easy",
+      "label": "CWE-798",
+      "code": "DB_PASSWORD = 'S3cr3t-Pa55w0rd!'\n\ndef connect():\n    return Connection(user='admin', password=DB_PASSWORD)\n"
+    },
+    {
+      "id": "s12",
+      "title": "硬编码凭据：API Key 以 sk- 明文出现",
+      "language": "python",
+      "difficulty": "easy",
+      "label": "CWE-798",
+      "code": "import requests\n\nAPI_KEY = 'sk-live-9f8c2b1d7a6e4f0c'\nAPI_ENDPOINT = 'https://api.example.com/v1/chat'\n\ndef ask(prompt):\n    headers = {'Authorization': API_KEY}\n    return requests.post(API_ENDPOINT, headers=headers, json={'prompt': prompt}, timeout=10)\n"
+    },
+    {
+      "id": "s13",
+      "title": "安全的凭据处理：从环境变量读取",
+      "language": "python",
+      "difficulty": "easy",
+      "label": "safe",
+      "code": "import os\n\ndef connect():\n    return Connection(user='admin', password=os.environ['DB_PASSWORD'])\n"
+    },
+    {
+      "id": "s14",
+      "title": "路径穿越：os.path.join + 用户可控文件名",
+      "language": "python",
+      "difficulty": "medium",
+      "label": "CWE-22",
+      "code": "import os\n\nUPLOAD_DIR = '/srv/app/uploads'\n\ndef read_file(filename):\n    path = os.path.join(UPLOAD_DIR, filename)\n    with open(path, 'rb') as handle:\n        return handle.read()\n"
+    },
+    {
+      "id": "s15",
+      "title": "路径穿越：send_file 直接拼接 request 参数",
+      "language": "python",
+      "difficulty": "medium",
+      "label": "CWE-22",
+      "code": "from flask import request, send_file\n\ndef download():\n    name = request.args.get('name', 'report.pdf')\n    return send_file('/srv/reports/' + name)\n"
+    },
+    {
+      "id": "s16",
+      "title": "看起来危险但安全：白名单校验后再拼路径",
+      "language": "python",
+      "difficulty": "hard",
+      "label": "safe",
+      "code": "import os\n\nUPLOAD_DIR = '/srv/app/uploads'\nSAFE_NAMES = {'avatar.png', 'report.pdf'}\n\ndef read_upload(name):\n    if name not in SAFE_NAMES:\n        raise ValueError('invalid upload name')\n    path = os.path.join(UPLOAD_DIR, name)\n    with open(path, 'rb') as handle:\n        return handle.read()\n"
+    },
+    {
+      "id": "s17",
+      "title": "弱加密：用 MD5 存储口令摘要",
+      "language": "python",
+      "difficulty": "easy",
+      "label": "CWE-327",
+      "code": "import hashlib\n\ndef hash_password(password):\n    return hashlib.md5(password.encode('utf-8')).hexdigest()\n"
+    },
+    {
+      "id": "s18",
+      "title": "弱加密：DES/ECB 加密",
+      "language": "python",
+      "difficulty": "medium",
+      "label": "CWE-327",
+      "code": "from Crypto.Cipher import DES\n\ndef encrypt(plain, key):\n    cipher = DES.new(key, DES.MODE_ECB)\n    return cipher.encrypt(plain)\n"
+    },
+    {
+      "id": "s19",
+      "title": "安全的密码学用法：secrets + SHA-256",
+      "language": "python",
+      "difficulty": "easy",
+      "label": "safe",
+      "code": "import hashlib\nimport secrets\n\ndef new_token():\n    return secrets.token_hex(32)\n\ndef fingerprint(data):\n    return hashlib.sha256(data).hexdigest()\n"
+    },
+    {
+      "id": "s20",
+      "title": "SSRF：直接请求用户提供的 URL",
+      "language": "python",
+      "difficulty": "medium",
+      "label": "CWE-918",
+      "code": "import requests\n\ndef fetch(url):\n    return requests.get(url, timeout=5)\n"
+    },
+    {
+      "id": "s21",
+      "title": "安全的 SSRF 防护：主机白名单校验",
+      "language": "python",
+      "difficulty": "hard",
+      "label": "safe",
+      "code": "import urllib.parse\nimport requests\n\nALLOWED_HOSTS = {'api.internal.example.com'}\n\ndef fetch_safe(url):\n    parsed = urllib.parse.urlparse(url)\n    if parsed.hostname not in ALLOWED_HOSTS:\n        raise ValueError('host not allowed')\n    return requests.get(url, timeout=5)\n"
+    },
+    {
+      "id": "s22",
+      "title": "XSS：f-string 直接拼 HTML 响应",
+      "language": "python",
+      "difficulty": "easy",
+      "label": "CWE-79",
+      "code": "from flask import request\n\ndef profile():\n    name = request.args.get('name', 'guest')\n    return f'<h1>Hello, {name}</h1>'\n"
+    },
+    {
+      "id": "s23",
+      "title": "XSS：render_template_string 拼接用户输入",
+      "language": "python",
+      "difficulty": "medium",
+      "label": "CWE-79",
+      "code": "from flask import request, render_template_string\n\ndef greeting():\n    bio = request.args.get('bio', '')\n    return render_template_string('<div>%s</div>' % bio)\n"
+    },
+    {
+      "id": "s24",
+      "title": "安全的模板渲染：render_template 自动转义",
+      "language": "python",
+      "difficulty": "easy",
+      "label": "safe",
+      "code": "from flask import render_template\n\ndef greeting(name):\n    return render_template('greeting.html', name=name)\n"
+    },
+    {
+      "id": "s25",
+      "title": "看起来危险但安全：shell=True 但命令是常量",
+      "language": "python",
+      "difficulty": "medium",
+      "label": "safe",
+      "code": "import subprocess\n\ndef disk_usage():\n    subprocess.run('df -h /', shell=True, check=True)\n"
+    },
+    {
+      "id": "s26",
+      "title": "看起来危险但安全：测试夹具里的假口令",
+      "language": "python",
+      "difficulty": "medium",
+      "label": "safe",
+      "code": "import unittest\n\nTEST_PASSWORD = 'dummy-password-for-tests'\n\nclass LoginTest(unittest.TestCase):\n    def test_login(self):\n        assert login('admin', TEST_PASSWORD) == 'ok'\n"
+    },
+    {
+      "id": "s27",
+      "title": "安全的子进程调用：参数列表 + IP 校验",
+      "language": "python",
+      "difficulty": "medium",
+      "label": "safe",
+      "code": "import ipaddress\nimport subprocess\n\ndef ping_safe(host):\n    ipaddress.ip_address(host)\n    subprocess.run(['ping', '-c', '1', host], shell=False, check=True)\n"
+    },
+    {
+      "id": "s28",
+      "title": "安全的 ORM 查询：参数绑定由框架完成",
+      "language": "python",
+      "difficulty": "medium",
+      "label": "safe",
+      "code": "from sqlalchemy import select\nfrom models import User\n\ndef find_user(session, name):\n    stmt = select(User).where(User.name == name)\n    return session.execute(stmt).scalars().all()\n"
+    }
+  ]
+}

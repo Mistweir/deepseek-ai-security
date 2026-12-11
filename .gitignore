@@ -1,0 +1,55 @@
+# ---------------------------------------------------------------- 生成物 / 运行时
+# 靶场进度与 flag 派生密钥（每个人本地不同，绝不入库）
+range/state.json
+range/.secret
+range/.run/
+range/levels/*/fixtures/
+range/prologue/*/fixtures/
+range/**/__pycache__/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+.venv/
+venv/
+*.egg-info/
+
+# 通用临时文件
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+_home.png
+
+# ---------------------------------------------------------------- 课程源码缓存
+# 47 个开源仓库的归档与解压树合计约 1 GB（第三方版权 + 体积），不入库。
+# 需要源码时按 sources/README.md 重新下载即可复现。
+sources/repos/
+sources/_zips/
+
+# ---------------------------------------------------------------- GZCTF 本地构建/运行依赖
+# 含 .NET SDK、便携 PostgreSQL、上游源码与发布产物，合计约 3.8 GB，均不入库。
+gzctf/_deps/
+gzctf/_src/
+gzctf/_src2/
+gzctf/_ref/
+gzctf/_build/
+gzctf/deploy/data/
+gzctf/pack/_stage/
+gzctf/pack/_bundle_*/
+gzctf/**/node_modules/
+gzctf/flags.json
+
+# ---------------------------------------------------------------- 实验/靶场产物
+labs/**/__pycache__/
+labs/lab01-pickle-rce/artifacts/
+labs/lab01-pickle-rce/run_*/
+labs/**/PWNED*.txt
+
+# ---------------------------------------------------------------- 内部交接记录
+# PROGRESS.md 是开发过程记录（含本机路径与临时状态），不作为仓库内容发布；
+# 对外变更历史见 CHANGELOG.md。
+PROGRESS.md
+meta/missing-readmes/
+meta/scan.log

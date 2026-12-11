@@ -1,0 +1,41 @@
+{
+  "apiVersion": "networking.k8s.io/v1",
+  "kind": "Ingress",
+  "metadata": {
+    "name": "vllm",
+    "namespace": "llm-prod",
+    "annotations": {
+      "nginx.ingress.kubernetes.io/ssl-redirect": "true",
+      "nginx.ingress.kubernetes.io/proxy-body-size": "2m",
+      "nginx.ingress.kubernetes.io/limit-rps": "60"
+    }
+  },
+  "spec": {
+    "ingressClassName": "nginx",
+    "tls": [
+      {
+        "hosts": ["llm.example.com"],
+        "secretName": "llm-tls-cert"
+      }
+    ],
+    "rules": [
+      {
+        "host": "llm.example.com",
+        "http": {
+          "paths": [
+            {
+              "path": "/v1",
+              "pathType": "Prefix",
+              "backend": {
+                "service": {
+                  "name": "vllm",
+                  "port": { "number": 8000 }
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

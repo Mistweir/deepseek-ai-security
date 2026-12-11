@@ -1,0 +1,53 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:f4a6687b-7dff-4878-bd5d-dfca231a7ec0",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-11T01:31:15.559951+00:00",
+    "component": {
+      "type": "machine-learning-model",
+      "name": "risky-model-repo",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ba62608e4e46b435747ca04ff2135ce9e47d12fe2bc4975a0188076f1ee07484"
+        }
+      ]
+    },
+    "tools": [
+      {
+        "name": "lab03-supply-chain-audit",
+        "version": "1.0"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "file",
+      "name": "pytorch_model.bin",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0264a7c6018cc35c5c73e3b999178246521f5419351e058e1178ec7ea0288dd4"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "transformers>=4.30"
+    },
+    {
+      "type": "library",
+      "name": "torch"
+    },
+    {
+      "type": "library",
+      "name": "git+https://github.com/someone/some-lib.git"
+    },
+    {
+      "type": "library",
+      "name": "numpy==1.26.4"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+ "model": "hardened-model",
+ "commit": "deadbeef",
+ "weights_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+ "builder": "internal-ci",
+ "signed": true
+}

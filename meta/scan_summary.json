@@ -1,0 +1,611 @@
+{
+ "3FS": {
+  "loc": 175880,
+  "hotspots": {
+   "ml_infra": 176,
+   "code_execution": 35,
+   "secrets": 1,
+   "deserialization": 2,
+   "infra": 22,
+   "network": 15,
+   "crypto": 7
+  },
+  "weight_files": [],
+  "dep_files": [
+   "Cargo.toml",
+   "setup.py",
+   "deploy/data_placement/requirements.txt",
+   "src/client/trash_cleaner/Cargo.toml",
+   "src/lib/rs/hf3fs-usrbio-sys/Cargo.toml",
+   "src/storage/chunk_engine/Cargo.toml"
+  ],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "DeepEP": {
+  "loc": 22175,
+  "hotspots": {
+   "ml_infra": 239,
+   "infra": 1,
+   "code_execution": 29,
+   "network": 1,
+   "crypto": 7
+  },
+  "weight_files": [],
+  "dep_files": [
+   "setup.py"
+  ],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "DeepEP-Ascend": {
+  "loc": 18737,
+  "hotspots": {
+   "code_execution": 24,
+   "ml_infra": 21,
+   "network": 1,
+   "crypto": 9
+  },
+  "weight_files": [],
+  "dep_files": [
+   "setup.py"
+  ],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "DeepGEMM": {
+  "loc": 42702,
+  "hotspots": {
+   "ml_infra": 40,
+   "code_execution": 50,
+   "network": 2,
+   "crypto": 2
+  },
+  "weight_files": [],
+  "dep_files": [
+   "setup.py"
+  ],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "DeepGEMM-Ascend": {
+  "loc": 29703,
+  "hotspots": {
+   "ml_infra": 39,
+   "code_execution": 25,
+   "crypto": 3
+  },
+  "weight_files": [],
+  "dep_files": [
+   "setup.py"
+  ],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "DeepInfer": {
+  "loc": 71371,
+  "hotspots": {
+   "ml_infra": 23,
+   "network": 13,
+   "code_execution": 12,
+   "deserialization": 1,
+   "model_loading": 7,
+   "crypto": 10
+  },
+  "weight_files": [],
+  "dep_files": [
+   "pyproject.toml",
+   "requirements.txt",
+   "setup.py"
+  ],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "DeepJIT": {
+  "loc": 13048,
+  "hotspots": {
+   "code_execution": 75,
+   "ml_infra": 27
+  },
+  "weight_files": [],
+  "dep_files": [],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "DeepSeek-Coder": {
+  "loc": 19995,
+  "hotspots": {
+   "model_loading": 84,
+   "network": 2,
+   "code_execution": 89,
+   "crypto": 5
+  },
+  "weight_files": [],
+  "dep_files": [
+   "requirements.txt",
+   "finetune/requirements.txt"
+  ],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "DeepSeek-Coder-V2": {
+  "loc": 696,
+  "hotspots": {
+   "model_loading": 25
+  },
+  "weight_files": [],
+  "dep_files": [],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "DeepSeek-LLM": {
+  "loc": 3318,
+  "hotspots": {
+   "infra": 1,
+   "model_loading": 17
+  },
+  "weight_files": [],
+  "dep_files": [
+   "requirements.txt"
+  ],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "DeepSeek-Math": {
+  "loc": 9368,
+  "hotspots": {
+   "model_loading": 58,
+   "network": 3,
+   "code_execution": 21
+  },
+  "weight_files": [],
+  "dep_files": [
+   "evaluation/environment.yml"
+  ],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "DeepSeek-Math-V2": {
+  "loc": 1383,
+  "hotspots": {
+   "deserialization": 1,
+   "code_execution": 3
+  },
+  "weight_files": [],
+  "dep_files": [],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "DeepSeek-MoE": {
+  "loc": 693,
+  "hotspots": {
+   "model_loading": 19
+  },
+  "weight_files": [],
+  "dep_files": [
+   "requirements.txt"
+  ],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "DeepSeek-OCR": {
+  "loc": 3448,
+  "hotspots": {
+   "model_loading": 23,
+   "code_execution": 12,
+   "crypto": 2,
+   "deserialization": 1
+  },
+  "weight_files": [],
+  "dep_files": [
+   "requirements.txt"
+  ],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "DeepSeek-OCR-2": {
+  "loc": 3411,
+  "hotspots": {
+   "model_loading": 23,
+   "code_execution": 12,
+   "crypto": 2,
+   "deserialization": 2
+  },
+  "weight_files": [],
+  "dep_files": [
+   "requirements.txt"
+  ],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "DeepSeek-Prover-V1.5": {
+  "loc": 3632,
+  "hotspots": {
+   "model_loading": 8,
+   "crypto": 2,
+   "deserialization": 1,
+   "code_execution": 3
+  },
+  "weight_files": [],
+  "dep_files": [
+   "requirements.txt"
+  ],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "DeepSeek-Prover-V2": {
+  "loc": 170,
+  "hotspots": {
+   "model_loading": 6
+  },
+  "weight_files": [],
+  "dep_files": [],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "DeepSeek-R1": {
+  "loc": 277,
+  "hotspots": {},
+  "weight_files": [],
+  "dep_files": [],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "DeepSeek-V2": {
+  "loc": 387,
+  "hotspots": {
+   "model_loading": 20
+  },
+  "weight_files": [],
+  "dep_files": [],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "DeepSeek-V3": {
+  "loc": 1940,
+  "hotspots": {
+   "model_loading": 3,
+   "ml_infra": 1
+  },
+  "weight_files": [],
+  "dep_files": [
+   "inference/requirements.txt"
+  ],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "DeepSeek-V3.2-Exp": {
+  "loc": 1674,
+  "hotspots": {
+   "model_loading": 3,
+   "ml_infra": 1
+  },
+  "weight_files": [],
+  "dep_files": [
+   "inference/requirements.txt"
+  ],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "DeepSeek-VL": {
+  "loc": 4864,
+  "hotspots": {
+   "code_execution": 1,
+   "model_loading": 29,
+   "infra": 1,
+   "network": 16,
+   "deserialization": 2
+  },
+  "weight_files": [],
+  "dep_files": [
+   "pyproject.toml",
+   "requirements.txt"
+  ],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "DeepSelect": {
+  "loc": 9368,
+  "hotspots": {
+   "code_execution": 5,
+   "crypto": 5
+  },
+  "weight_files": [],
+  "dep_files": [
+   "setup.py"
+  ],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "DeepSpec": {
+  "loc": 15335,
+  "hotspots": {
+   "model_loading": 43,
+   "deserialization": 6,
+   "code_execution": 8,
+   "ml_infra": 3,
+   "network": 8,
+   "secrets": 2,
+   "infra": 3,
+   "crypto": 4
+  },
+  "weight_files": [],
+  "dep_files": [
+   "requirements.txt"
+  ],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "DualPipe": {
+  "loc": 1459,
+  "hotspots": {
+   "code_execution": 1,
+   "ml_infra": 2
+  },
+  "weight_files": [],
+  "dep_files": [
+   "setup.py"
+  ],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "EPLB": {
+  "loc": 231,
+  "hotspots": {},
+  "weight_files": [],
+  "dep_files": [],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "Engram": {
+  "loc": 520,
+  "hotspots": {
+   "model_loading": 7
+  },
+  "weight_files": [],
+  "dep_files": [],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "FlashMLA": {
+  "loc": 27793,
+  "hotspots": {
+   "code_execution": 5,
+   "ml_infra": 2,
+   "crypto": 9
+  },
+  "weight_files": [],
+  "dep_files": [
+   "setup.py"
+  ],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "Janus": {
+  "loc": 10405,
+  "hotspots": {
+   "model_loading": 101,
+   "infra": 1,
+   "network": 26,
+   "deserialization": 2
+  },
+  "weight_files": [],
+  "dep_files": [
+   "pyproject.toml",
+   "requirements.txt"
+  ],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "LPLB": {
+  "loc": 2471,
+  "hotspots": {
+   "ml_infra": 1
+  },
+  "weight_files": [],
+  "dep_files": [
+   "pyproject.toml",
+   "setup.py"
+  ],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "TileKernels": {
+  "loc": 27721,
+  "hotspots": {
+   "code_execution": 2,
+   "ml_infra": 5,
+   "crypto": 2
+  },
+  "weight_files": [],
+  "dep_files": [
+   "pyproject.toml"
+  ],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "awesome-deepseek-agent": {
+  "loc": 4196,
+  "hotspots": {
+   "infra": 14,
+   "secrets": 14
+  },
+  "weight_files": [],
+  "dep_files": [],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "awesome-deepseek-coder": {
+  "loc": 129,
+  "hotspots": {},
+  "weight_files": [],
+  "dep_files": [],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "awesome-deepseek-integration": {
+  "loc": 11201,
+  "hotspots": {
+   "secrets": 13,
+   "infra": 7
+  },
+  "weight_files": [],
+  "dep_files": [],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "chat-demo": {
+  "loc": 22905,
+  "hotspots": {
+   "secrets": 4
+  },
+  "weight_files": [],
+  "dep_files": [
+   "package.json",
+   "pnpm-lock.yaml"
+  ],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "clangd-ascend": {
+  "loc": 8092,
+  "hotspots": {
+   "code_execution": 2
+  },
+  "weight_files": [],
+  "dep_files": [],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "deepseek-recipe": {
+  "loc": 28137,
+  "hotspots": {
+   "network": 15,
+   "infra": 4
+  },
+  "weight_files": [],
+  "dep_files": [
+   "Cargo.toml",
+   "deepseek-recipe/Cargo.toml",
+   "deepseek-recipe-core/Cargo.toml",
+   "deepseek-recipe-encoding/Cargo.toml",
+   "deepseek-recipe-image/Cargo.toml",
+   "deepseek-recipe-macros/Cargo.toml",
+   "deepseek-recipe-python/Cargo.toml",
+   "deepseek-recipe-python/pyproject.toml",
+   "encoding-decoding-demo/Cargo.toml",
+   "server-py/requirements.txt",
+   "server-rs/Cargo.toml"
+  ],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "dsh-libreoffice-kit": {
+  "loc": 43199,
+  "hotspots": {
+   "code_execution": 17,
+   "ml_infra": 4,
+   "network": 6,
+   "secrets": 9
+  },
+  "weight_files": [],
+  "dep_files": [
+   "package.json",
+   "pnpm-lock.yaml",
+   "packages/darwin-arm64/package.json",
+   "packages/darwin-x64/package.json",
+   "packages/entry/package.json",
+   "packages/frame-forwarding/package.json",
+   "packages/linux-arm64-glibc/package.json",
+   "packages/linux-x64-glibc/package.json",
+   "packages/wasm/package.json",
+   "packages/win32-arm64/package.json",
+   "packages/win32-x64/package.json"
+  ],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "dsh-node-addon-require-builtin": {
+  "loc": 13109,
+  "hotspots": {
+   "ml_infra": 2,
+   "network": 1
+  },
+  "weight_files": [],
+  "dep_files": [
+   "package.json",
+   "pnpm-lock.yaml",
+   "hmr-comparison/package.json",
+   "packages/internal-loader/darwin-arm64/package.json",
+   "packages/internal-loader/darwin-x64/package.json",
+   "packages/internal-loader/entry/package.json",
+   "packages/internal-loader/linux-arm64-gnu/package.json",
+   "packages/internal-loader/linux-arm64-musl/package.json",
+   "packages/internal-loader/linux-x64-gnu/package.json",
+   "packages/internal-loader/linux-x64-musl/package.json",
+   "packages/internal-loader/win32-arm64-msvc/package.json",
+   "packages/internal-loader/win32-ia32-msvc/package.json",
+   "packages/internal-loader/win32-x64-msvc/package.json",
+   "packages/loader/package.json",
+   "packages/require-builtin/darwin-arm64/package.json",
+   "packages/require-builtin/darwin-x64/package.json",
+   "packages/require-builtin/entry/package.json",
+   "packages/require-builtin/linux-arm64-gnu/package.json",
+   "packages/require-builtin/linux-arm64-musl/package.json",
+   "packages/require-builtin/linux-x64-gnu/package.json",
+   "packages/require-builtin/linux-x64-musl/package.json",
+   "packages/require-builtin/win32-arm64-msvc/package.json",
+   "packages/require-builtin/win32-ia32-msvc/package.json",
+   "packages/require-builtin/win32-x64-msvc/package.json"
+  ],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "dsh-superagent-prototype": {
+  "loc": 36792,
+  "hotspots": {
+   "network": 8,
+   "code_execution": 17,
+   "secrets": 1,
+   "infra": 1
+  },
+  "weight_files": [],
+  "dep_files": [
+   "package.json",
+   "pnpm-lock.yaml"
+  ],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "open-infra-index": {
+  "loc": 245,
+  "hotspots": {},
+  "weight_files": [],
+  "dep_files": [],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "profile-data": {
+  "loc": 30,
+  "hotspots": {},
+  "weight_files": [],
+  "dep_files": [],
+  "docker_files": [],
+  "ci_files": []
+ },
+ "smallpond": {
+  "loc": 16176,
+  "hotspots": {
+   "crypto": 16,
+   "code_execution": 9,
+   "network": 2,
+   "ml_infra": 1
+  },
+  "weight_files": [],
+  "dep_files": [
+   "pyproject.toml"
+  ],
+  "docker_files": [],
+  "ci_files": []
+ }
+}

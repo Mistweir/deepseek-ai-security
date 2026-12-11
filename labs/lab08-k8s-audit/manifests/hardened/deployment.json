@@ -1,0 +1,113 @@
+{
+  "apiVersion": "apps/v1",
+  "kind": "Deployment",
+  "metadata": {
+    "name": "vllm-hardened",
+    "namespace": "llm-prod",
+    "labels": { "app": "vllm-hardened" }
+  },
+  "spec": {
+    "replicas": 2,
+    "selector": { "matchLabels": { "app": "vllm-hardened" } },
+    "template": {
+      "metadata": { "labels": { "app": "vllm-hardened" } },
+      "spec": {
+        "serviceAccountName": "vllm-sa",
+        "automountServiceAccountToken": false,
+        "hostNetwork": false,
+        "hostPID": false,
+        "hostIPC": false,
+        "securityContext": {
+          "runAsNonRoot": true,
+          "runAsUser": 10001,
+          "runAsGroup": 10001,
+          "fsGroup": 10001,
+          "seccompProfile": { "type": "RuntimeDefault" }
+        },
+        "containers": [
+          {
+            "name": "vllm",
+            "image": "vllm/vllm-openai:v0.6.3@sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "imagePullPolicy": "IfNotPresent",
+            "command": ["python3", "-m", "vllm.entrypoints.openai.api_server"],
+            "args": [
+              "--host", "127.0.0.1",
+              "--port", "8000",
+              "--max-model-len", "8192",
+              "--max-num-seqs", "16",
+              "--served-model-name", "deepseek-chat"
+            ],
+            "securityContext": {
+              "privileged": false,
+              "allowPrivilegeEscalation": false,
+              "readOnlyRootFilesystem": true,
+              "runAsNonRoot": true,
+              "runAsUser": 10001,
+              "capabilities": { "drop": ["ALL"] },
+              "seccompProfile": { "type": "RuntimeDefault" }
+            },
+            "env": [
+              {
+                "name": "HF_TOKEN",
+                "valueFrom": {
+                  "secretKeyRef": { "name": "vllm-secrets", "key": "HF_TOKEN" }
+                }
+              },
+              {
+                "name": "VLLM_API_KEY",
+                "valueFrom": {
+                  "secretKeyRef": { "name": "vllm-secrets", "key": "VLLM_API_KEY" }
+                }
+              }
+            ],
+            "ports": [
+              { "name": "http", "containerPort": 8000, "protocol": "TCP" }
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "4",
+                "memory": "32Gi",
+                "nvidia.com/gpu": "1"
+              },
+              "limits": {
+                "cpu": "8",
+                "memory": "48Gi",
+                "nvidia.com/gpu": "1"
+              }
+            },
+            "volumeMounts": [
+              { "name": "cache", "mountPath": "/root/.cache" },
+              { "name": "tmp", "mountPath": "/tmp" }
+            ],
+            "livenessProbe": {
+              "httpGet": { "path": "/health", "port": 8000 },
+              "initialDelaySeconds": 120,
+              "periodSeconds": 30,
+              "failureThreshold": 3
+            },
+            "readinessProbe": {
+              "httpGet": { "path": "/health", "port": 8000 },
+              "initialDelaySeconds": 30,
+              "periodSeconds": 10
+            }
+          }
+        ],
+        "volumes": [
+          { "name": "cache", "emptyDir": { "sizeLimit": "100Gi" } },
+          { "name": "tmp", "emptyDir": {} }
+        ],
+        "tolerations": [
+          { "key": "nvidia.com/gpu", "operator": "Exists", "effect": "NoSchedule" }
+        ],
+        "topologySpreadConstraints": [
+          {
+            "maxSkew": 1,
+            "topologyKey": "kubernetes.io/hostname",
+            "whenUnsatisfiable": "ScheduleAnyway",
+            "labelSelector": { "matchLabels": { "app": "vllm-hardened" } }
+          }
+        ]
+      }
+    }
+  }
+}

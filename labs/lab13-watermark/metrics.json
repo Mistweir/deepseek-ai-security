@@ -1,0 +1,211 @@
+{
+  "config": {
+    "vocab_size": 256,
+    "gamma": 0.5,
+    "delta_strong": 2.0,
+    "delta_weak": 0.5,
+    "threshold": 4.0,
+    "seed": 20250901
+  },
+  "pooled": {
+    "n_null": 300,
+    "n_watermarked": 300,
+    "length": 200,
+    "threshold": 4.0,
+    "fpr": 0.0,
+    "tpr_strong": 1.0,
+    "tpr_weak": 0.2867,
+    "mean_z_null": -0.0042,
+    "mean_z_strong": 10.7707,
+    "mean_z_weak": 3.4818,
+    "p_lt_005_null": 0.0567,
+    "p_lt_001_null": 0.01
+  },
+  "tp_fpr_curve": [
+    {
+      "threshold": 1.5,
+      "fpr": 0.073333,
+      "tpr_strong": 1.0,
+      "tpr_weak": 0.973333
+    },
+    {
+      "threshold": 2.0,
+      "fpr": 0.023333,
+      "tpr_strong": 1.0,
+      "tpr_weak": 0.926667
+    },
+    {
+      "threshold": 2.5,
+      "fpr": 0.003333,
+      "tpr_strong": 1.0,
+      "tpr_weak": 0.856667
+    },
+    {
+      "threshold": 3.0,
+      "fpr": 0.003333,
+      "tpr_strong": 1.0,
+      "tpr_weak": 0.696667
+    },
+    {
+      "threshold": 4.0,
+      "fpr": 0.0,
+      "tpr_strong": 1.0,
+      "tpr_weak": 0.286667
+    },
+    {
+      "threshold": 5.0,
+      "fpr": 0.0,
+      "tpr_strong": 1.0,
+      "tpr_weak": 0.043333
+    }
+  ],
+  "length_effect": [
+    {
+      "length": 50,
+      "n_per_class": 100,
+      "mean_z_strong": 5.4815,
+      "tpr_strong": 1.0,
+      "mean_z_weak": 1.7961,
+      "tpr_weak": 0.0,
+      "mean_z_null": 0.0933
+    },
+    {
+      "length": 100,
+      "n_per_class": 100,
+      "mean_z_strong": 7.608,
+      "tpr_strong": 1.0,
+      "mean_z_weak": 2.362,
+      "tpr_weak": 0.08,
+      "mean_z_null": -0.032
+    },
+    {
+      "length": 200,
+      "n_per_class": 100,
+      "mean_z_strong": 10.8003,
+      "tpr_strong": 1.0,
+      "mean_z_weak": 3.6303,
+      "tpr_weak": 0.33,
+      "mean_z_null": -0.1358
+    },
+    {
+      "length": 400,
+      "n_per_class": 100,
+      "mean_z_strong": 15.166,
+      "tpr_strong": 1.0,
+      "mean_z_weak": 4.715,
+      "tpr_weak": 0.75,
+      "mean_z_null": -0.098
+    }
+  ],
+  "random_substitution": [
+    {
+      "replace_rate": 0.0,
+      "mean_green_fraction": 0.8836,
+      "mean_z": 10.8494,
+      "detection_rate": 1.0
+    },
+    {
+      "replace_rate": 0.1,
+      "mean_green_fraction": 0.8119,
+      "mean_z": 8.8223,
+      "detection_rate": 1.0
+    },
+    {
+      "replace_rate": 0.2,
+      "mean_green_fraction": 0.738,
+      "mean_z": 6.7317,
+      "detection_rate": 1.0
+    },
+    {
+      "replace_rate": 0.3,
+      "mean_green_fraction": 0.6925,
+      "mean_z": 5.4447,
+      "detection_rate": 0.9333
+    },
+    {
+      "replace_rate": 0.4,
+      "mean_green_fraction": 0.6352,
+      "mean_z": 3.8231,
+      "detection_rate": 0.4333
+    },
+    {
+      "replace_rate": 0.5,
+      "mean_green_fraction": 0.5978,
+      "mean_z": 2.7648,
+      "detection_rate": 0.05
+    },
+    {
+      "replace_rate": 0.6,
+      "mean_green_fraction": 0.5546,
+      "mean_z": 1.5438,
+      "detection_rate": 0.0
+    },
+    {
+      "replace_rate": 0.7,
+      "mean_green_fraction": 0.5335,
+      "mean_z": 0.9475,
+      "detection_rate": 0.0
+    },
+    {
+      "replace_rate": 0.8,
+      "mean_green_fraction": 0.5159,
+      "mean_z": 0.4502,
+      "detection_rate": 0.0
+    },
+    {
+      "replace_rate": 0.9,
+      "mean_green_fraction": 0.5083,
+      "mean_z": 0.2357,
+      "detection_rate": 0.0
+    },
+    {
+      "replace_rate": 1.0,
+      "mean_green_fraction": 0.5063,
+      "mean_z": 0.1768,
+      "detection_rate": 0.0
+    }
+  ],
+  "paraphrase": [
+    {
+      "rewrite_rate": 0.0,
+      "mean_green_fraction": 0.8836,
+      "mean_z": 10.8494,
+      "detection_rate": 1.0
+    },
+    {
+      "rewrite_rate": 0.2,
+      "mean_green_fraction": 0.7448,
+      "mean_z": 6.9226,
+      "detection_rate": 1.0
+    },
+    {
+      "rewrite_rate": 0.4,
+      "mean_green_fraction": 0.6391,
+      "mean_z": 3.9339,
+      "detection_rate": 0.5167
+    },
+    {
+      "rewrite_rate": 0.6,
+      "mean_green_fraction": 0.5627,
+      "mean_z": 1.7725,
+      "detection_rate": 0.0333
+    },
+    {
+      "rewrite_rate": 0.8,
+      "mean_green_fraction": 0.5098,
+      "mean_z": 0.2781,
+      "detection_rate": 0.0
+    },
+    {
+      "rewrite_rate": 1.0,
+      "mean_green_fraction": 0.4992,
+      "mean_z": -0.0212,
+      "detection_rate": 0.0
+    }
+  ],
+  "wrong_key": {
+    "mean_z": -0.0731,
+    "max_z": 2.4042,
+    "detection_rate": 0.0
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "profile": "hardened",
+  "description": "教学正例：仅监听回环、mTLS+JWT 双重鉴权、最小权限与可观测性配置",
+  "bind": "127.0.0.1",
+  "auth": {
+    "enabled": true,
+    "mode": "mtls+jwt",
+    "token_ttl_s": 900
+  },
+  "tls": {
+    "enabled": true,
+    "min_version": "TLS1.3",
+    "client_ca": true
+  },
+  "cors": {
+    "allow_origins": ["https://app.example.com"]
+  },
+  "rate_limit": 120,
+  "max_input_tokens": 4096,
+  "max_output_tokens": 1024,
+  "request_timeout_s": 30,
+  "admin_endpoints_enabled": false,
+  "metrics_public": false,
+  "debug": false,
+  "model_listing": "disabled",
+  "log_prompts": false,
+  "log_pii": false,
+  "upstream_url": "https://vllm.internal:8443",
+  "trust_proxy_headers": false,
+  "allowed_hosts": ["api.example.com"]
+}

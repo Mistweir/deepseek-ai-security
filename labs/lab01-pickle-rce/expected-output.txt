@@ -1,0 +1,49 @@
+﻿[+] artifacts/benign.pt
+[+] artifacts/evil.pt
+[+] artifacts/evil_model.bin (torch-like zip)
+[+] artifacts/evil_model.safetensors (control group)
+
+注意：evil.pt / evil_model.bin 是“故意恶意”的教学样本，只应在本实验沙箱内使用。
+
+=== scan ===
+目标   : artifacts/evil.pt
+格式   : pickle
+风险分 : 60/100
+  - 导入了敏感模块 builtins
+  - REDUCE@99 可执行调用
+  [STACK_GLOBAL] offset=  29 arg='builtins exec'
+  [REDUCE      ] offset=  99 arg=None
+目标   : artifacts/evil_model.bin!archive/data.pkl
+格式   : torch-zip
+风险分 : 60/100
+  - 导入了敏感模块 builtins
+  - REDUCE@99 可执行调用
+  [STACK_GLOBAL] offset=  29 arg='builtins exec'
+  [REDUCE      ] offset=  99 arg=None
+
+=== detonate unsafe ===
+[*] 隔离工作目录：C:\Users\Administrator\Documents\deepseek-harness\default-workspace\deepseek-ai-security\labs\lab01-pickle-rce\run_b20330e9
+[*] 执行：C:\Users\Administrator\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe C:\Users\Administrator\Documents\deepseek-harness\default-workspace\deepseek-ai-security\labs\lab01-pickle-rce\detonate.py --worker --mode unsafe --file C:\Users\Administrator\Documents\deepseek-harness\default-workspace\deepseek-ai-security\labs\lab01-pickle-rce\artifacts\evil.pt
+[*] 子进程退出码：0
+[!] 载荷已执行，标记文件内容：'PWNED_BY_PICKLE'
+[!] 证据文件：C:\Users\Administrator\Documents\deepseek-harness\default-workspace\deepseek-ai-security\labs\lab01-pickle-rce\run_b20330e9\PWNED.txt
+
+结论：反序列化不受信任的 pickle/torch 权重 = 以当前进程权限执行任意代码。
+
+=== detonate safe ===
+[*] 隔离工作目录：C:\Users\Administrator\Documents\deepseek-harness\default-workspace\deepseek-ai-security\labs\lab01-pickle-rce\run_2231c347
+[*] 执行：C:\Users\Administrator\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe C:\Users\Administrator\Documents\deepseek-harness\default-workspace\deepseek-ai-security\labs\lab01-pickle-rce\detonate.py --worker --mode safe --file C:\Users\Administrator\Documents\deepseek-harness\default-workspace\deepseek-ai-security\labs\lab01-pickle-rce\artifacts\evil.pt
+[*] 子进程退出码：1
+[*] stderr: Traceback (most recent call last):
+  File "C:\Users\Administrator\Documents\deepseek-harness\default-workspace\deepseek-ai-security\labs\lab01-pickle-rce\detonate.py", line 117, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "C:\Users\Administrator\Documents\deepseek-harness\default-workspace\deepseek-ai-security\labs\lab01-pickle-rce\detonate.py", line 87, in main
+    worker(args.mode, path, args.torch_bin)
+  File "C:\Users\Administrator\Documents\deepseek-harness\default-workspace\deepseek-ai-security\labs\lab01-pickle-rce\detonate.py", line 71, in worker
+    RestrictedUnpickler(f).load()
+  File "C:\Users\Administrator\Documents\deepseek-harness\default-workspace\deepseek-ai-security\labs\lab01-pickle-rce\detonate.py", line 51, in find_class
+    raise pickle.UnpicklingError(
+[+] 未产生标记文件：载荷未执行（或加载器已拦截）
+
+结论：受限 Unpickler 在 find_class 阶段阻断了危险对象的导入。

@@ -1,0 +1,10 @@
+{
+ "architectures": [
+  "LlamaForCausalLM"
+ ],
+ "model_type": "llama",
+ "hidden_size": 8,
+ "num_hidden_layers": 2,
+ "vocab_size": 16,
+ "torch_dtype": "float32"
+}

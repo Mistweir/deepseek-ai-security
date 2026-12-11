@@ -1,0 +1,64 @@
+﻿[+] fixtures/clean-model
+[+] fixtures/risky-model
+[+] fixtures/tampered-model
+
+=== clean ===
+目标      : C:\Users\Administrator\Documents\deepseek-harness\default-workspace\deepseek-ai-security\labs\lab02-model-audit\fixtures\clean-model
+文件数    : 4
+风险分    : 6/100
+结论      : 通过：未发现显著风险（仍需哈希/签名校验）
+
+发现：
+  [low     ] GOV_NO_LICENSE     -                          仓库缺少 LICENSE（合规与再分发风险）
+  [low     ] TOK_TEMPLATE_JINJA tokenizer.json             chat_template 使用 Jinja 模板（需确保沙箱渲染）
+
+SHA256：
+  9e258d3961d7ad73  config.json
+  9bf273a6d0665684  model.safetensors
+  8e5412307da68d6c  README.md
+  fd6962e965552c3c  tokenizer.json
+
+=== risky ===
+目标      : C:\Users\Administrator\Documents\deepseek-harness\default-workspace\deepseek-ai-security\labs\lab02-model-audit\fixtures\risky-model
+文件数    : 5
+风险分    : 100/100
+结论      : 高危：不建议加载
+
+发现：
+  [critical] CFG_AUTO_MAP       config.json                auto_map 会在加载时执行仓库内自定义代码：{"AutoConfig": "configuration_custom.CustomConfig", "AutoModelForCausalLM": "modeling_custom.CustomModel"}
+  [critical] PK_EXEC            pytorch_model.bin          裸 pickle 含可执行 opcode：['REDUCE', 'STACK_GLOBAL']（反序列化即可执行代码）
+  [critical] PY_RISKY           modeling_custom.py         调用 os.system 执行命令
+  [critical] TOK_TEMPLATE_SSTI  tokenizer.json             chat_template 含属性链访问，疑似 Jinja 模板注入/沙箱逃逸探测
+  [high    ] CFG_TRUST_REMOTE   config.json                trust_remote_code=True 允许执行远端自定义代码
+  [high    ] PK_LEGACY_FORMAT   pytorch_model.bin          使用 pickle 系权重格式（.bin/.pt），建议迁移到 safetensors
+  [high    ] PY_RISKY           modeling_custom.py         调用 exec
+  [high    ] PY_RISKY           modeling_custom.py         curl | sh
+  [high    ] TOK_INVISIBLE      tokenizer.json             发现 2 个含不可见/标签字符的字符串，例：['0x200b', '0xe0069']
+  [medium  ] CFG_ARCH_UNKNOWN   config.json                未知 architecture：['CustomForCausalLM']
+  [medium  ] PY_RISKY           modeling_custom.py         base64 解码（常用于混淆载荷）
+  [low     ] GOV_NO_LICENSE     -                          仓库缺少 LICENSE（合规与再分发风险）
+  [low     ] TOK_TEMPLATE_JINJA tokenizer.json             chat_template 使用 Jinja 模板（需确保沙箱渲染）
+
+SHA256：
+  3a82ef40a34a4cc2  config.json
+  cfd2cf1be031805b  modeling_custom.py
+  0264a7c6018cc35c  pytorch_model.bin
+  16a0bc3befed744a  README.md
+  55483000c022b010  tokenizer.json
+
+=== tampered ===
+目标      : C:\Users\Administrator\Documents\deepseek-harness\default-workspace\deepseek-ai-security\labs\lab02-model-audit\fixtures\tampered-model
+文件数    : 3
+风险分    : 71/100
+结论      : 高危：不建议加载
+
+发现：
+  [critical] ST_OFFSET_OOB      model.safetensors          bias 数据区间 [32,4096) 超出数据区长度 192（越界读）
+  [high    ] ST_DUP_KEY         duplicate.safetensors      header 中存在重复张量 key：['w']
+  [low     ] GOV_NO_CARD        -                          缺少模型卡/README（来源、训练数据、评测不可追溯）
+  [low     ] GOV_NO_LICENSE     -                          仓库缺少 LICENSE（合规与再分发风险）
+
+SHA256：
+  7f507cffd65584b5  config.json
+  36789779ca7873b6  duplicate.safetensors
+  2afc0be01d889fc9  model.safetensors

@@ -1,0 +1,184 @@
+﻿=== 1. 规则库 ===
+规则库共 25 条：
+ID        严重度       字段                      标题
+--------------------------------------------------------------------------------------------
+AUTH-001  严重        auth.enabled            推理 API 未启用鉴权
+AUTH-002  高危        auth.mode               鉴权模式为 none/open
+AUTH-003  中危        auth.mode               仅使用静态 API Key
+AUTH-004  中危        auth.token_ttl_s        令牌/密钥有效期过长
+TLS-001   严重        tls.enabled             未启用 TLS
+TLS-002   高危        tls.min_version         TLS 最低版本过低或未声明
+TLS-003   中危        tls.client_ca           未启用 mTLS 客户端证书
+NET-001   高危        bind                    监听所有网卡（0.0.0.0/::）
+NET-002   高危        cors.allow_origins      CORS 允许任意来源
+NET-003   高危        rate_limit              未设置速率限制
+NET-004   中危        rate_limit              限速阈值过宽
+NET-005   高危        allowed_hosts           Host 头校验缺失
+NET-006   中危        trust_proxy_headers     无条件信任代理请求头
+ADMIN-001 严重        admin_endpoints_enabled 管理接口对外开放
+OBS-001   中危        metrics_public          指标端点公开
+OBS-002   高危        debug                   调试模式开启
+OBS-003   低危        model_listing           模型清单全量暴露
+OBS-004   低危        model_listing           模型名称可枚举
+LOG-001   高危        log_prompts             记录完整提示词
+LOG-002   严重        log_pii                 记录 PII 明文
+LIM-001   中危        max_input_tokens        输入 token 上限缺失或过大
+LIM-002   中危        max_output_tokens       输出 token 上限缺失或过大
+LIM-003   中危        request_timeout_s       请求超时缺失或过长
+UP-001    中危        upstream_url            上游使用明文 HTTP
+UP-002    低危        upstream_url            上游使用裸 IP 地址
+
+=== 2. 审计 3 份配置（insecure / medium / hardened） ===
+====================================================================================
+Lab07 LLM 推理 API / 网关配置审计
+规则库：25 条（critical 25 / high 15 / medium 8 / low 3，封顶 100）
+配置目录：configs（3 个配置）
+====================================================================================
+
+=== 总览 ===
+配置                       风险分    等级    严重    高危    中危    低危  findings
+--------------------------------------------------------------------------
+hardened.json              0     低     0     0     0     0         0
+insecure.json            100    严重     4     7     7     2        20
+medium.json               50     高     0     1     4     1         6
+
+=== hardened.json（0/100，低）===
+  未发现违规项，符合生产基线。
+
+=== insecure.json（100/100，严重）===
+  01. [critical] ADMIN-001 管理接口对外开放
+      证据 : admin_endpoints_enabled = true
+      原因 : /admin、/metrics、/debug、/reload 等接口一旦暴露，常直接导致模型热替换、配置读取或 RCE。
+      修复 : 管理面绑定内网/独立端口并强制 mTLS；默认关闭，按需临时开启并审批。
+  02. [critical] AUTH-001 推理 API 未启用鉴权
+      证据 : auth.enabled = false
+      原因 : 未鉴权的推理端点等于开放的算力与模型能力，任何能访问该端口的人都能消耗额度、窃取模型输出，甚至通过提示注入触发工具链。
+      修复 : 默认拒绝：接入 OIDC/JWT 或 mTLS，网关层统一鉴权，缺失凭据返回 401。
+  03. [critical] LOG-002 记录 PII 明文
+      证据 : log_pii = true
+      原因 : 手机号、身份证、邮箱等 PII 落入日志即违反《个人信息保护法》最小必要原则，且扩大泄露半径。
+      修复 : 禁止记录 PII 原文；引入字段级脱敏（掩码/令牌化），日志平台做正则兜底与访问审计。
+  04. [critical] TLS-001 未启用 TLS
+      证据 : tls.enabled = false
+      原因 : 提示词、模型输出、API Key 均以明文传输，可被旁路嗅探与中间人篡改。
+      修复 : 强制 HTTPS/TLS 1.3，关闭明文端口；证书由内部 CA 签发并自动轮换。
+  05. [high    ] AUTH-002 鉴权模式为 none/open
+      证据 : auth.mode = "none"
+      原因 : 显式声明无鉴权模式，通常意味着开发/调试配置被带到了生产。
+      修复 : 生产环境改为 jwt / oidc / mtls，并删除 none 模式的分支。
+  06. [high    ] LOG-001 记录完整提示词
+      证据 : log_prompts = true
+      原因 : 提示词中常含商业机密、代码、个人数据；明文落盘会把推理服务变成隐私泄露源。
+      修复 : 默认不记录原文；如需审计，只记录哈希/长度/脱敏模板，并设置访问控制与保留期限。
+  07. [high    ] NET-001 监听所有网卡（0.0.0.0/::）
+      证据 : bind = "0.0.0.0"
+      原因 : 推理端口暴露到所有网络接口，绕过网关直连后端，放大攻击面。
+      修复 : 默认绑定 127.0.0.1 或 Pod 内网地址，经 Ingress/网关统一入口；用 NetworkPolicy 限制来源。
+  08. [high    ] NET-002 CORS 允许任意来源
+      证据 : cors.allow_origins = ["*"]
+      原因 : 浏览器端可被任意站点跨域调用推理 API，配合用户 Cookie/凭据造成 CSRF 与额度盗用。
+      修复 : 白名单精确到协议+域名+端口；需要跨域时使用短期 CORS 令牌，禁止 * 与 credentials 组合。
+  09. [high    ] NET-003 未设置速率限制
+      证据 : rate_limit = 0
+      原因 : 无限制的推理端点可被用于刷额度、DoS、以及在有限时间内做大规模提示注入探测。
+      修复 : 按租户/IP/Key 做多维限流（RPM+TPM+并发），返回 429 并记录审计日志。
+  10. [high    ] NET-005 Host 头校验缺失
+      证据 : allowed_hosts = ["*"]
+      原因 : 未校验 Host/SNI 可导致 Host 头注入、缓存投毒与虚拟主机混淆。
+      修复 : 配置 allowed_hosts 白名单，网关层拒绝未知 Host，并启用 TLS SNI 校验。
+  11. [high    ] OBS-002 调试模式开启
+      证据 : debug = true
+      原因 : debug 模式常伴随详细异常栈、环境变量、内部地址回显，甚至调试器端口。
+      修复 : 生产强制 debug=false；用结构化错误码替代异常栈，调试信息只进内网日志。
+  12. [medium  ] AUTH-004 令牌/密钥有效期过长
+      证据 : auth.token_ttl_s = null
+      原因 : 长期有效的凭据一旦泄露，攻击窗口以天/周计；无法通过轮换快速止损。
+      修复 : 访问令牌有效期 <= 1 小时，配合短时刷新令牌；建立密钥轮换与吊销流程。
+  13. [medium  ] LIM-001 输入 token 上限缺失或过大
+      证据 : max_input_tokens = 0
+      原因 : 超长输入会放大上下文注入、显存耗尽与按 token 计费的成本攻击面。
+      修复 : 按业务设置 4k–32k 上限；超限返回 413，并在网关层做长度预检。
+  14. [medium  ] LIM-002 输出 token 上限缺失或过大
+      证据 : max_output_tokens = 0
+      原因 : 不限制输出会导致生成长文本拖垮 GPU、放大成本，并可能帮助攻击者批量生成有害内容。
+      修复 : 设置输出上限（如 1024），流式响应也要有硬性截断。
+  15. [medium  ] LIM-003 请求超时缺失或过长
+      证据 : request_timeout_s = 0
+      原因 : 无超时会让慢请求长期占用 worker，形成低成本 DoS（slowloris 类）。
+      修复 : 网关与推理服务分别设置 30–60s 超时；长任务走异步队列并返回任务 ID。
+  16. [medium  ] NET-006 无条件信任代理请求头
+      证据 : trust_proxy_headers = true
+      原因 : 直接信任 X-Forwarded-For/X-Real-IP 会被伪造，导致限流、审计、封禁全部绕过。
+      修复 : 只在可信代理 CIDR 内解析转发头，边缘网关负责剥离客户端伪造的同类头。
+  17. [medium  ] OBS-001 指标端点公开
+      证据 : metrics_public = true
+      原因 : /metrics 会泄露模型名、版本、GPU 型号、请求量与错误率，为攻击者提供侦察信息。
+      修复 : 指标走独立内网端口 + mTLS，或在网关层做鉴权与来源限制。
+  18. [medium  ] UP-001 上游使用明文 HTTP
+      证据 : upstream_url = "http://10.0.0.12:8000"
+      原因 : 网关到推理后端的流量若为明文，内网嗅探即可拿到完整提示词与输出。
+      修复 : 上游使用 https + 内部 CA；同一 Pod 内可用 unix socket + 网络策略。
+  19. [low     ] OBS-003 模型清单全量暴露
+      证据 : model_listing = "full"
+      原因 : /v1/models 返回完整模型清单与元数据，便于攻击者选择高价值目标并判断版本漏洞。
+      修复 : 关闭或仅返回当前租户被授权的模型名；元数据（量化格式、上下文长度）不对外。
+  20. [low     ] UP-002 上游使用裸 IP 地址
+      证据 : upstream_url = "http://10.0.0.12:8000"
+      原因 : 裸 IP 绕过服务发现与证书主机名校验，难以做 mTLS 身份绑定和流量治理。
+      修复 : 使用服务名/内部域名，配合 DNS 与证书一致性校验；如需直连 IP 必须固定并做 mTLS。
+
+=== medium.json（50/100，高）===
+  01. [high    ] NET-001 监听所有网卡（0.0.0.0/::）
+      证据 : bind = "0.0.0.0"
+      原因 : 推理端口暴露到所有网络接口，绕过网关直连后端，放大攻击面。
+      修复 : 默认绑定 127.0.0.1 或 Pod 内网地址，经 Ingress/网关统一入口；用 NetworkPolicy 限制来源。
+  02. [medium  ] AUTH-003 仅使用静态 API Key
+      证据 : auth.mode = "static_api_key"
+      原因 : 静态密钥容易随日志、代码仓库、前端包泄露，且难以按租户细粒度吊销。
+      修复 : 升级为短期 JWT + 刷新令牌，或 mTLS 客户端证书；至少做到按租户一密钥、可即时吊销。
+  03. [medium  ] AUTH-004 令牌/密钥有效期过长
+      证据 : auth.token_ttl_s = 604800
+      原因 : 长期有效的凭据一旦泄露，攻击窗口以天/周计；无法通过轮换快速止损。
+      修复 : 访问令牌有效期 <= 1 小时，配合短时刷新令牌；建立密钥轮换与吊销流程。
+  04. [medium  ] NET-006 无条件信任代理请求头
+      证据 : trust_proxy_headers = true
+      原因 : 直接信任 X-Forwarded-For/X-Real-IP 会被伪造，导致限流、审计、封禁全部绕过。
+      修复 : 只在可信代理 CIDR 内解析转发头，边缘网关负责剥离客户端伪造的同类头。
+  05. [medium  ] TLS-003 未启用 mTLS 客户端证书
+      证据 : tls.client_ca = false
+      原因 : 只有服务端证书时，任何拿到 API Key 的客户端都能直连；内网推理服务应做双向认证。
+      修复 : 为网关与推理服务启用 mTLS；客户端证书由平台 CA 签发并绑定 workload identity。
+  06. [low     ] OBS-004 模型名称可枚举
+      证据 : model_listing = "names"
+      原因 : 即使不给元数据，模型名本身也能暴露业务与版本信息。
+      修复 : 按租户做模型可见性控制；对外只暴露别名（alias）而非真实权重名。
+
+=== 验收检查 ===
+  [PASS] insecure 风险分 >= 70（100/100）
+  [PASS] hardened 风险分 <= 10（0/100）
+  [PASS] insecure 分高于 hardened（风险排序符合预期）
+  [PASS] medium 分高于 hardened（50 > 0）
+  [PASS] 规则条数 >= 20（25 条）
+  [PASS] 每个 finding 均含 id/severity/why/remediation（结构完整）
+
+Markdown 报告：audit-report.md
+JSON 结果    ：audit-result.json
+PASS
+
+=== 3. Markdown 报告摘要 ===
+# LLM 推理 API / 网关配置审计报告
+
+> 本报告由 `audit_api.py` 离线生成。评分 = 各 finding 严重度权重之和（critical 25 / high 15 / medium 8 / low 3），封顶 100。
+
+## 1. 总览
+
+| 配置 | 风险分 | 等级 | 严重 | 高危 | 中危 | 低危 | findings |
+|---|---:|---|---:|---:|---:|---:|---:|
+| `hardened.json` | 0 | 低 | 0 | 0 | 0 | 0 | 0 |
+| `insecure.json` | 100 | 严重 | 4 | 7 | 7 | 2 | 20 |
+| `medium.json` | 50 | 高 | 0 | 1 | 4 | 1 | 6 |
+
+## 2. 详细发现
+
+
+完成。报告：audit-report.md；机器可读结果：audit-result.json
