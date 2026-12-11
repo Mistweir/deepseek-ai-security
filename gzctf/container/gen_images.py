@@ -20,7 +20,7 @@ RANGE = os.path.join(PROJECT, "range")
 OUT = os.path.join(HERE, "images")
 
 sys.path.insert(0, GZ)
-from build_pack import CONTAINER_SPEC, PLAN  # noqa: E402
+from build_pack import CONTAINER_SPEC, PLAN, _load_levels  # noqa: E402
 
 
 def main() -> int:
@@ -29,23 +29,23 @@ def main() -> int:
     args = ap.parse_args()
 
     tpl = open(os.path.join(HERE, "Dockerfile.tmpl"), encoding="utf-8").read()
-    levels = sorted(d for d in os.listdir(os.path.join(RANGE, "levels")) if d.startswith("l"))
     made = []
-    for slug in levels:
-        rid = slug.split("-")[0]
+    for lv in _load_levels():
+        rid, slug = lv["rid"], lv["slug"]
         if PLAN.get(rid, ("", "", ""))[1] != "container":
             continue
+        rel = os.path.relpath(lv["dir"], PROJECT).replace("\\", "/")
         d = os.path.join(OUT, rid)
         os.makedirs(d, exist_ok=True)
         open(os.path.join(d, "Dockerfile"), "w", encoding="utf-8", newline="\n").write(
-            tpl.replace("__LEVEL__", slug))
-        made.append((rid, slug))
+            tpl.replace("__PATH__", rel).replace("__LEVEL__", slug))
+        made.append((rid, slug, rel))
 
     ps = ["# auto-generated: build all container challenge images (requires Docker)",
           "$ErrorActionPreference = 'Stop'",
           f"Set-Location '{PROJECT}'"]
     sh = ["#!/usr/bin/env bash", "set -euo pipefail", f"cd '{PROJECT}'"]
-    for rid, slug in made:
+    for rid, slug, rel in made:
         tag = f"dsec-range/{rid}:latest"
         ctx_dockerfile = os.path.join("gzctf", "container", "images", rid, "Dockerfile").replace("\\", "/")
         ps.append(f'docker build -f "{ctx_dockerfile}" -t {tag} .')
@@ -54,11 +54,11 @@ def main() -> int:
     open(os.path.join(OUT, "build.sh"), "w", encoding="utf-8", newline="\n").write("\n".join(sh) + "\n")
 
     print(f"生成 {len(made)} 个 Dockerfile 到 {OUT}")
-    for rid, slug in made:
+    for rid, slug, rel in made:
         spec = CONTAINER_SPEC if isinstance(CONTAINER_SPEC, dict) else {}
         port = spec.get("port", 80)
         mem = spec.get("memory", 256)
-        print(f"  dsec-range/{rid}:latest  ← levels/{slug}   port={port} mem={mem}MB")
+        print(f"  dsec-range/{rid}:latest  ← {rel}   port={port} mem={mem}MB")
     print("构建：pwsh gzctf/container/images/build.ps1   （或 bash build.sh）")
     if args.build:
         if not shutil.which("docker"):

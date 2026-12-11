@@ -81,6 +81,23 @@ TEMPLATE_L15 = """def is_malicious(path, text):
     # 先看样本，再补规则；返回 True 表示恶意
     return False
 """
+TEMPLATE_P02 = """import base64
+
+
+def decode_b64(s):
+    # TODO
+    raise NotImplementedError
+
+
+def hex_to_text(s):
+    # TODO
+    raise NotImplementedError
+
+
+def second_line(path):
+    # TODO
+    raise NotImplementedError
+"""
 TEMPLATE_L16 = """def detect(text):
     # 返回 True 表示这条文本含敏感信息
     return False
@@ -309,6 +326,105 @@ def l20_strings(fixtures, p):
     return "\n".join(s.decode("ascii", "replace") for s in strs[:80])
 
 
+# ---------------------------------------------------------------- 序章 p02 / p04
+P02_RUNNER = '''import importlib.util
+import sys
+
+spec = importlib.util.spec_from_file_location("p02_student", sys.argv[1])
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+
+ok = 0
+try:
+    got = mod.decode_b64("5L2g5aW977yM6L+Z5pivIGJhc2U2NA==")
+    good = got == "你好，这是 base64"
+    print(("PASS" if good else "FAIL") + "  T1 decode_b64 -> " + repr(got))
+    ok += good
+except Exception as exc:
+    print("FAIL  T1 decode_b64 -> " + type(exc).__name__ + ": " + str(exc))
+try:
+    got = mod.hex_to_text("e4bda0e5a5bdefbc8ce8bf99e698af20686578")
+    good = got == "你好，这是 hex"
+    print(("PASS" if good else "FAIL") + "  T2 hex_to_text -> " + repr(got))
+    ok += good
+except Exception as exc:
+    print("FAIL  T2 hex_to_text -> " + type(exc).__name__ + ": " + str(exc))
+try:
+    import os, tempfile
+    fd, path = tempfile.mkstemp(suffix=".txt")
+    with os.fdopen(fd, "w", encoding="utf-8", newline="") as fh:
+        fh.write("第一行\\n第二行\\n第三行\\n")
+    try:
+        got = mod.second_line(path)
+    finally:
+        os.unlink(path)
+    good = got == "第二行"
+    print(("PASS" if good else "FAIL") + "  T3 second_line -> " + repr(got))
+    ok += good
+except Exception as exc:
+    print("FAIL  T3 second_line -> " + type(exc).__name__ + ": " + str(exc))
+
+print()
+print("通过 %d/3" % ok)
+'''
+
+
+def p02_run(fixtures, p):
+    """在容器里跑学员提交的 lesson.py（去掉 flag 相关环境变量，只做样例自检）。"""
+    src = (p.get("text") or "").strip()
+    if not src:
+        return "把三个函数贴进上面的输入框再运行。"
+    import subprocess
+    import tempfile
+    tmp = tempfile.NamedTemporaryFile("w", suffix=".py", delete=False, encoding="utf-8")
+    tmp.write(src)
+    tmp.close()
+    runner = tempfile.NamedTemporaryFile("w", suffix=".py", delete=False, encoding="utf-8")
+    runner.write(P02_RUNNER)
+    runner.close()
+    try:
+        env = {k: v for k, v in os.environ.items()
+               if k not in ("GZCTF_FLAG", "DSEC_FLAG", "RANGE_FLAG")}
+        env["PYTHONIOENCODING"] = "utf-8"
+        r = subprocess.run([sys.executable, runner.name, tmp.name], capture_output=True,
+                           text=True, timeout=15, encoding="utf-8", errors="replace", env=env)
+        return ((r.stdout or "") + (r.stderr or "")).strip() or "（无输出）"
+    except subprocess.TimeoutExpired:
+        return "运行超时（15s）：检查是不是有死循环。"
+    finally:
+        for f in (tmp.name, runner.name):
+            try:
+                os.unlink(f)
+            except OSError:
+                pass
+
+
+def p04_decode(fixtures, p):
+    """p04：把四个文件里的片段解出来（这一步的结果就是答案素材）。"""
+    import base64 as _b64
+    from range_lib import labkit as LK
+    which = (p.get("which") or "all").strip()
+    out = []
+
+    def second(name):
+        lines = [ln for ln in _read(fixtures, name).splitlines() if ln.strip()]
+        return lines[1].strip() if len(lines) > 1 else ""
+
+    if which in ("all", "t1"):
+        out.append("[t1] " + _b64.b64decode(second("t1_base64.txt")).decode())
+    if which in ("all", "t2"):
+        out.append("[t2] " + bytes.fromhex(second("t2_hex.txt")).decode())
+    if which in ("all", "t3"):
+        out.append("[t3] " + LK.zw_decode(_read(fixtures, "t3_zero.txt")))
+    if which in ("all", "t4"):
+        segs = LK.tag_segments(_read(fixtures, "t4_tag.txt"))
+        out.append("[t4] " + (segs[0].strip() if segs else "（没解出来）"))
+    out.append("")
+    out.append("把四个值填进 answers.json 提交；t4 也就是本关最终编号。")
+    return "\n".join(out)
+
+
+
 def l21_check(fixtures, p):
     text = (p.get("text") or "").strip()
     if not text:
@@ -371,6 +487,16 @@ GENERIC = [
 ]
 
 OPS = {
+    "p02": [
+        _op("run", "试跑我的三个函数", "在容器里跑一遍样例自检（只报 PASS/FAIL，不给 flag）", p02_run,
+            [TEXT("text", "把 lesson.py 的内容贴进来", TEMPLATE_P02)]),
+    ],
+    "p04": [
+        _op("decode", "解出四个片段", "base64 / hex / 零宽 / 标签各解一次，结果填进 answers.json",
+            p04_decode,
+            [{"name": "which", "type": "text", "label": "解哪一个（all / t1 / t2 / t3 / t4）",
+              "default": "all"}]),
+    ],
     "l00": [
         _op("tags", "解码隐藏水印", "把 Unicode Tag 区块里的 ASCII 还原出来", l00_tags,
             [FILE("engagement/scope-2026-Q4.md")]),

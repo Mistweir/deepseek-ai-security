@@ -21,32 +21,55 @@ AI 系统的安全性取决于数据、权重、代码、依赖、运行时、�
 
 ## 30 秒上手
 
+### 默认形态：GZCTF 平台（每人一台容器、自动计分）
+
 ```powershell
 git clone <本仓库地址>
-cd deepseek-ai-security
+cd deepseek-ai-security/gzctf
 
-# 1) 看课程总览与大纲
-start README.md
-start COURSE-OUTLINE.md
+# 1) 生成题包与镜像定义（不需要 Docker）
+python build_pack.py                 # → pack/DSEC-Range-GZCTF.zip（25 道容器题，零附件）
+python container/gen_images.py       # → container/images/（25 个 Dockerfile）
 
-# 2) 打开离线课程站（单文件，无需服务器）
-start site/index.html
+# 2) 构建镜像（需要 Docker）
+bash container/images/build.sh       # Windows: pwsh container/images/build.ps1
 
-# 3) 跑第一个实验
-cd labs/lab01-pickle-rce
-./run.ps1
+# 3) 起平台（GZCTF + PostgreSQL）
+cd deploy
+cp .env.example .env                 # 改管理员密码
+docker compose up -d                 # 打开 http://127.0.0.1:8080
 
-# 4) 进靶场（浏览器控制台：关卡 / 简报 / 请求构造器 / 提示 / 辅助模式 / 提交）
-cd ../../range
+# 4) 导题并开赛
+cd ..
+python import_pack.py --password "<你设的密码>"
+python verify_import.py --password "<你设的密码>" --enable --publish
+```
+
+> 没有 Docker 也能先验题：`python container/selftest_containers.py` 会在本地模拟镜像布局，
+> 逐项验证"物料不含明文 flag / 做对才给 flag"。
+> 平台侧编排与"无 Docker 的本机部署"备选路径见 [`gzctf/README.md`](gzctf/README.md)。
+
+### 备用形态：离线自学（无需 Docker / 无需联网）
+
+```powershell
+cd deepseek-ai-security/range
 python range.py                      # 或双击 打开靶场.cmd
 python range.py prologue start p01   # 零基础从这里开始；有基础直接 start l00
 ```
 
-> macOS / Linux：把 `start` 换成 `open`（macOS）或 `xdg-open`（Linux），
-> 路径分隔符用 `/`，实验直接 `python xxx.py`（`run.ps1` 只是 Windows 便捷脚本）。
->
-> 只依赖 **Python ≥ 3.10** 标准库；唯一可选依赖是 PyYAML（仅 l07 的 K8s 清单解析）。
-> 实验与靶场都只监听 `127.0.0.1`，不出网。
+### 课程与其它材料
+
+```powershell
+start README.md                      # 课程总览（本文件）
+start COURSE-OUTLINE.md              # 48 学时大纲
+start site/index.html                # 离线课程站（单文件，含 17 篇正文 + 靶场简报）
+cd labs/lab01-pickle-rce; ./run.ps1  # 第一个实验（Windows）
+```
+
+> macOS / Linux：把 `start` 换成 `open`（macOS）或 `xdg-open`（Linux），路径分隔符用 `/`，
+> 实验直接 `python xxx.py`（`run.ps1` 只是 Windows 便捷脚本）。
+> 全部材料只依赖 **Python ≥ 3.10** 标准库；唯一可选依赖是 PyYAML（仅 l07 的 K8s 清单解析）。
+> 实验、靶标、容器都只监听本地，不出网。
 
 ![靶场控制台总览](range/assets/console-home.png)
 
@@ -62,7 +85,7 @@ python range.py prologue start p01   # 零基础从这里开始；有基础直�
 | 仓库档案 | [`repo-dossiers/`](repo-dossiers/) | 47 份，含定位、架构、安全设计、攻击面、加固、`path:line` 证据 |
 | 离线实验 | [`labs/`](labs/) | 15 个：pickle RCE、模型审计、ML-BOM、提示注入、工具劫持、Unicode、API 加固、K8s、投毒、成员推断、代码安全、红队、水印、日志取证、环境自检 |
 | 导引式靶场 | [`range/`](range/) | **22 关主线 + 4 关新手序章**，覆盖 17/21 个传统安全领域；每关自洽产品面 + 检查点 + 三级提示 + 预备知识卡 + 通关复盘 |
-| GZCTF 题库 | [`gzctf/`](gzctf/) | 21 道容器题 + 1 道多端口外挂；无附件、flag 由平台按实例注入 |
+| GZCTF 题库 | [`gzctf/`](gzctf/) | **默认部署形态**：26 道题 = 25 道动态容器 + 1 道多端口外挂（l10），含序章 p01–p04；无附件、flag 由平台按实例注入；容器页含检查点/预备知识卡/辅助提示/复盘 |
 | 外部情报 | [`meta/research/`](meta/research/) | 3 份：安全事件、标准法规、攻击技术分类（带来源链接） |
 | 课件 | [`slides/`](slides/) | 90 分钟 24 页 PPTX + 生成脚本 |
 | 风险登记册 | [`assets/`](assets/) | XLSX（风险/控制/合规/仓库/课程 5 个工作表）+ 3 张 SVG 架构图 |
@@ -71,6 +94,13 @@ python range.py prologue start p01   # 零基础从这里开始；有基础直�
 ---
 
 ## 靶场：22 关主线 + 4 关新手序章
+
+靶场有两种形态，**共用同一份关卡 `verify()`**（不存在"平台能过、本地过不了"）：
+
+| 形态 | 入口 | 需要什么 | 适合 |
+|---|---|---|---|
+| **GZCTF（默认）** | `gzctf/build_pack.py` → 平台导入 | Docker + GZCTF | 办比赛 / 班级授课 / 需要账号、排行榜、动态 flag |
+| **离线自学** | `range/range.py`（或双击 `打开靶场.cmd`） | 只要 Python | 个人练习 / 无 Docker 环境 / 断网教学 |
 
 靶场不是"读完题交 flag"的题库，而是按 **PortSwigger / Juice Shop** 的思路做的：
 每关是一个**自洽的产品面**，漏洞要靠侦察、读源码、看客户端才能发现；每关 **2–4 个检查点**，

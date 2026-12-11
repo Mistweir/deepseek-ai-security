@@ -75,7 +75,10 @@ def layout(slug: str) -> str:
     os.makedirs(app)
     shutil.copytree(os.path.join(RANGE, "range_lib"), os.path.join(app, "range_lib"),
                     ignore=shutil.ignore_patterns("__pycache__", "webconsole.py", "webpage.py"))
-    shutil.copytree(os.path.join(RANGE, "levels", slug), os.path.join(app, "level"),
+    src = os.path.join(RANGE, "levels", slug)
+    if not os.path.isdir(src):
+        src = os.path.join(RANGE, "prologue", slug)
+    shutil.copytree(src, os.path.join(app, "level"),
                     ignore=shutil.ignore_patterns("fixtures", "__pycache__"))
     for f in ("entry.py", "challenge_server.py", "evidence.py", "bench_ops.py"):
         shutil.copy2(os.path.join(HERE, f), os.path.join(app, f))
@@ -110,6 +113,23 @@ def _load_solver_const(rid: str, name: str) -> str:
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return getattr(mod, name)
+
+
+P02_CODE = '''import base64
+
+
+def decode_b64(s):
+    return base64.b64decode(s).decode()
+
+
+def hex_to_text(s):
+    return bytes.fromhex(s).decode()
+
+
+def second_line(path):
+    with open(path, encoding="utf-8") as fh:
+        return fh.read().splitlines()[1]
+'''
 
 
 def main() -> int:
@@ -175,8 +195,87 @@ def main() -> int:
     finally:
         p.terminate()
 
-    # ---------------- D. 题目包形态
-    print("[D] 题目包形态")
+    # ---------------- D. 序章 p02：提交实现才给 flag
+    print("[D] 序章 p02：第一段 Python（提交实现）")
+    flagp02 = "DSEC{p02-vtest123456}"
+    app = layout("p02-python-basics")
+    port = free_port()
+    p = start(app, flagp02, port)
+    try:
+        st, js = http(f"http://127.0.0.1:{port}/submit", "POST",
+                      {"answer": "def decode_b64(s):\n    return ''\n"})
+        ok(json.loads(js).get("ok") is False and "flag" not in js, "不完整的实现不通过")
+        st, js = http(f"http://127.0.0.1:{port}/submit", "POST", {"answer": P02_CODE})
+        j = json.loads(js)
+        ok(j.get("ok") is True and j.get("flag") == flagp02, "三个函数都成立才返回实例 flag")
+    finally:
+        p.terminate()
+
+    # ---------------- E. 序章 p04：四个片段全对才给 flag
+    print("[E] 序章 p04：四种编码（提交四个片段）")
+    flagp04 = "DSEC{p04-vtest123456}"
+    app = layout("p04-encodings")
+    port = free_port()
+    p = start(app, flagp04, port)
+    try:
+        from range_lib import labkit as LK
+        fx = os.path.join(app, "level", "fixtures")
+
+        def second(name):
+            lines = [x for x in open(os.path.join(fx, name), encoding="utf-8").read().splitlines()
+                     if x.strip()]
+            return lines[1].strip()
+
+        import base64 as b64
+        seg = {"t1": b64.b64decode(second("t1_base64.txt")).decode(),
+               "t2": bytes.fromhex(second("t2_hex.txt")).decode(),
+               "t3": LK.zw_decode(open(os.path.join(fx, "t3_zero.txt"), encoding="utf-8").read()),
+               "t4": LK.tag_segments(open(os.path.join(fx, "t4_tag.txt"), encoding="utf-8").read())[0].strip()}
+        ok(seg["t4"] == flagp04, "第四个片段就是实例 flag（物料随 flag 现场生成）")
+        bad = dict(seg)
+        bad["t1"] = "错的第一层"
+        st, js = http(f"http://127.0.0.1:{port}/submit", "POST",
+                      {"answer": json.dumps(bad, ensure_ascii=False)})
+        ok(json.loads(js).get("ok") is False and "flag" not in js, "片段有错不返回 flag")
+        st, js = http(f"http://127.0.0.1:{port}/submit", "POST",
+                      {"answer": json.dumps(seg, ensure_ascii=False)})
+        j = json.loads(js)
+        ok(j.get("ok") is True and j.get("flag") == flagp04, "四个片段全对才返回实例 flag")
+    finally:
+        p.terminate()
+
+    # ---------------- F. 序章 p01：交互练习台
+    print("[F] 序章 p01：一次 HTTP 往返（交互）")
+    flagp01 = "DSEC{p01-vtest123456}"
+    app = layout("p01-first-request")
+    port = free_port()
+    p = start(app, flagp01, port)
+    try:
+        import urllib.request as _u
+
+        def req(method, url, body=None, headers=None):
+            data = json.dumps(body).encode() if body is not None else None
+            h = {"Content-Type": "application/json"} if data else {}
+            h.update(headers or {})
+            r = urllib.request.Request(url, data=data, method=method, headers=h)
+            with OPENER.open(r, timeout=10) as resp:
+                return resp.status, resp.read().decode("utf-8", "replace"), dict(resp.headers)
+
+        st, _page, hdrs = req("GET", f"http://127.0.0.1:{port}/")
+        welcome = {k.lower(): v for k, v in hdrs.items()}.get("x-welcome-token", "")
+        ok(bool(welcome), "首页响应头里带欢迎标记")
+        st, _b, _h = req("GET", f"http://127.0.0.1:{port}/api/hello",
+                         headers={"X-Trainee-Id": welcome})
+        ok(st == 200, "带请求头访问 /api/hello")
+        st, body, _h = req("POST", f"http://127.0.0.1:{port}/api/echo", {"name": "ctr"})
+        issued = json.loads(body).get("id", "")
+        st, body, _h = req("GET", f"http://127.0.0.1:{port}/api/finish?token={issued}")
+        ok(flagp01 in body, "三步走完返回实例 flag")
+    finally:
+        p.terminate()
+
+    # ---------------- G. 题目包形态
+    print("[G] 题目包形态")
     pack = os.path.join(GZ, "pack", "DSEC-Range-GZCTF.zip")
     with zipfile.ZipFile(pack) as zf:
         names = zf.namelist()
@@ -184,6 +283,7 @@ def main() -> int:
         chs = [n for n in names if n.startswith("challenges/")]
         types = {json.loads(zf.read(n)).get("type") for n in chs}
         ok(types == {3}, f"{len(chs)} 道题全部为动态容器（type=3）")
+        ok(len(chs) == 25, f"题目数 25（22 主线 + 4 序章 - 1 外挂），实际 {len(chs)}")
         att = [n for n in chs if json.loads(zf.read(n)).get("attachment")]
         ok(not att, "没有题目携带附件")
 

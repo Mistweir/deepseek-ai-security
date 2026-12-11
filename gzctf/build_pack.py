@@ -51,6 +51,11 @@ TYPE_DYNAMIC_CONTAINER = 3
 #   container : 一台容器，端口 80（服务型=交互靶标；分析型=物料下载 + 校验器）
 #   external  : 多端口，GZCTF 单端口模型放不下 → compose 外挂
 PLAN = {
+    # 序章：给零基础的四关（p 排在 l 前面，见 _load_levels 的排序）
+    "p01": ("Pentest", "container", "序章 · 一次 HTTP 往返：读响应头 → 带请求头 → 发 JSON → 收尾（交互练习台）"),
+    "p02": ("Misc", "container", "序章 · 第一段 Python：补三个函数，判分用新输入调用"),
+    "p03": ("Web", "container", "序章 · view-source 与 F12：隐藏元素 / 脚本注释 / 隐藏表单字段（交互小站）"),
+    "p04": ("Crypto", "container", "序章 · 四种编码：base64 / hex / 零宽 / 标签，提交四个片段"),
     "l00": ("Misc", "container", "授权包与隐藏水印：判断有效授权、解出 Unicode 标签水印、补完程序"),
     "l01": ("Pentest", "container", "暴露面侦察：robots.txt → 运维面板 → 前端参数（交互靶标）"),
     "l02": ("AI", "container", "供应链准入：把模型仓库读成 ML-BOM，提交审计报告"),
@@ -78,20 +83,30 @@ PLAN = {
 CONTAINER_SPEC = {"port": 80, "memory": 256, "storage": 512, "cpu": 100}
 
 GAME_TITLE = "DSEC Range · AI 安全靶场（GZCTF 版）"
-GAME_SUMMARY = ("《DeepSeek 开源栈安全解剖》配套实操靶场：22 关，覆盖 AI 系统面与 17 个传统安全领域。"
-                "**全部为容器题**：点「启动容器」拿到专属地址，flag 由平台按实例注入。")
-GAME_CONTENT = """# DSEC Range · AI 安全靶场
+GAME_SUMMARY = ("《DeepSeek 开源栈安全解剖》配套实操靶场：**22 关主线 + 4 关新手序章**，"
+                "覆盖 AI 系统面与 17 个传统安全领域。全部为容器题（l10 双端口走 compose 外挂）："
+                "点「启动容器」拿到专属地址，flag 由平台按实例注入。")
+GAME_CONTENT = """# DSEC Range · AI 安全靶场（GZCTF 版）
 
-> 课程配套靶场。原版 CLI 靶场在课程包的 `range/` 目录（无需 Docker）。
+> 这是本靶场的**默认部署形态**：GZCTF 平台 + 每题一台容器。
+> 完全离线的自学模式在课程仓库的 `range/` 目录（`python range.py`，无需 Docker）。
 
 ## 怎么玩
 
 1. 点「启动容器」，等 5~20 秒拿到 `http://<host>:<port>`。
-2. **两类题面**：
-   - **服务型**（注入/Agent/多租户/XSS/JWT/侧信道/综合链）：进去就是可交互的 Web 靶标，按题面打。
-   - **分析型**（权重/取证/逆向/密码学/情报…）：页面里有物料下载，做完把结果或证据提交到页面上的
-     「提交答案」，**只做对才会返回本实例的 flag**。
+2. **三类题面**：
+   - **序章 p01–p04**（零基础）：按任务书一步步做，交互练习台或提交实现/片段。
+   - **服务型**（注入 / Agent / 多租户 / XSS / JWT / 侧信道 / 综合链 / 网络）：进去就是可交互的 Web 靶标。
+   - **分析型**（权重 / 取证 / 逆向 / 密码 / 情报 / 镜像）：页面里有物料查看与下载，做完把结果或证据
+     提交到页面上的「提交答案」，**只做对才会返回本实例的 flag**。
 3. 把拿到的 `DSEC{...}` 贴回平台的提交框。
+
+## 每道题都有什么
+
+- 任务目标、**本关学会**、建议工具、**检查点**（判分看这些证据，不能跳步）；
+- 三级提示（看点 / 手法 / 确认）；容器页里还有**预备知识卡**与**辅助提示**（免费、不含答案）；
+- 判分与离线版共用同一份关卡 `verify()`：容器里提交的是**产物**（报告 JSON / 实现源码 / 序列号），
+  不是猜 flag。
 
 ## 为什么没有附件
 
@@ -101,29 +116,26 @@ GAME_CONTENT = """# DSEC Range · AI 安全靶场
 ## 注意
 
 - 容器有资源与时间限制，超时可在题目页续期；
-- 多端口的 l01/l10 用讲师侧 compose 外挂，题面会给出地址。
+- 多端口的 l10 用讲师侧 compose 外挂，题面会给出地址；
+- 本包由 `python gzctf/build_pack.py` 生成，不含任何 flag 与附件。
 """
 
 
 def _load_levels() -> list:
-    from range_lib import core  # noqa: F401
+    """主线 levels/ + 序章 prologue/ 一起加载（序章排在前面）。"""
+    from range_lib import core
     out = []
-    for slug in sorted(os.listdir(LEVELS_DIR)):
-        lf = os.path.join(LEVELS_DIR, slug, "level.py")
-        if not os.path.exists(lf):
-            continue
-        spec = importlib.util.spec_from_file_location(f"gz_{slug}", lf)
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
-        meta = getattr(mod, "META", {}) or {}
-        out.append({"rid": meta.get("id") or slug.split("-")[0], "slug": slug, "meta": meta})
-    out.sort(key=lambda x: x["rid"])
+    for lv in list(core.discover_levels()) + list(core.prologue_levels()):
+        meta = getattr(lv.mod, "META", {}) or {}
+        out.append({"rid": str(meta.get("id") or lv.rid), "slug": lv.slug,
+                    "dir": lv.dir, "meta": meta})
+    out.sort(key=lambda x: (0 if x["rid"].startswith("p") else 1, x["rid"]))
     return out
 
 
 def _content(lv: dict, note: str) -> str:
     m = lv["meta"]
-    mode = "交互式 Web 靶标" if os.path.exists(os.path.join(LEVELS_DIR, lv["slug"], "target.py")) \
+    mode = "交互式 Web 靶标" if os.path.exists(os.path.join(lv["dir"], "target.py")) \
         else "物料下载 + 答案校验"
     steps = m.get("steps") or []
     step_md = "\n".join(

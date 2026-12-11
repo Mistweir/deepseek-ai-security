@@ -1,8 +1,27 @@
-# DSEC Range on GZCTF
+# DSEC Range on GZCTF（默认部署形态）
 
-把《DeepSeek 开源栈安全解剖》的 22 个关卡搬上 **GZCTF**（[GZTimeWalker/GZCTF](https://github.com/GZTimeWalker/GZCTF)，ASP.NET Core + Vue 的 CTF 平台）。
+把《DeepSeek 开源栈安全解剖》的 **22 关主线 + 4 关新手序章** 搬到 **GZCTF**
+（[GZTimeWalker/GZCTF](https://github.com/GZTimeWalker/GZCTF)，ASP.NET Core + Vue 的 CTF 平台）。
 
-> 一句话分工：**GZCTF 负责平台**（注册、队伍、计分、容器调度、排行榜），**本目录负责题库**（题目包 + 镜像 + 部署脚本）。
+> 这是本靶场的**默认形态**。完全离线的自学形态在课程仓库的 `range/` 目录
+> （`python range.py`，无需 Docker），两者共用同一份关卡 `verify()`。
+
+> 分工：**GZCTF 负责平台**（注册、队伍、计分、容器调度、排行榜），**本目录负责题库**
+> （题目包 + 镜像 + 部署脚本）。
+
+---
+
+## 0. 当前状态（v3.2）
+
+| 项 | 值 |
+|---|---|
+| 题目 | **26 道** = 25 道动态容器 + 1 道外挂（l10 双端口） |
+| 关卡 | 序章 **p01–p04** + 主线 **l00–l21** |
+| 附件 | **0**（附件会把 flag 一起发出去，等于送答案） |
+| 题包 | `python build_pack.py` → `pack/DSEC-Range-GZCTF.zip`（25 容器题） |
+| 镜像 | `python container/gen_images.py` → 25 个 Dockerfile |
+| 容器自检 | `python container/selftest_containers.py` → **9/9 全绿**（含 p01/p02/p04） |
+| 平台闭环 | v2（20 题）时期在本机跑通过，见 §9；**v3.2 只重跑了容器逻辑，未重起平台** |
 
 ---
 
@@ -10,37 +29,31 @@
 
 | 文件 | 作用 | 状态 |
 |---|---|---|
-| `bbuild_pack.py` | 生成 GZCTF 题目包（**全部容器题、零附件**） | ✅ 已生成并自校验 |
-| `pack/DSEC-Range-GZCTF.zip` | 20 道题，全部 `DynamicContainer` | ✅ 25 KB |
-| `container/entry.py` | 统一入口：服务型 → 跑 target.py；分析型 → 跑 challenge_server.py | ✅ 本地实跑 |
-| `container/challenge_server.py` | 分析型关卡：页面下载物料 + `/submit` 判定，**做对才返回该实例 flag** | ✅ 本地实跑验证 |
-| `container/evidence.py` | l07/l15/l16/l21 的证据校验（路径/检测器/邮件） | ✅ 本地实跑验证 |
-| `container/gen_images.py` + `images/lXX/Dockerfile` | 20 个镜像定义与构建脚本 | ✅ 已生成 |
-| `container/selftest_containers.py` | **不依赖 Docker** 的容器行为自检（两种形态 + 包形态） | ✅ 全绿 |
-| `deploy/run-native.ps1` / `stop-native.ps1` | 本机起停（PostgreSQL + GZCTF） | ✅ 实测 |
-| `deploy/import_pack.py` / `verify_import.py` | 一键导题 / 导入验收 | ✅ 实测 |
+| `build_pack.py` | 生成 GZCTF 题包（**全部容器题、零附件**） | ✅ v3.2 已生成并自校验 |
+| `pack/DSEC-Range-GZCTF.zip` | **25 道容器题**（构建产物，不入库） | ✅ 47 KB |
+| `container/entry.py` | 统一入口：服务型 → 跑 `target.py`；分析型 → 跑 `challenge_server.py` | ✅ 本地实跑 |
+| `container/challenge_server.py` | 分析型：物料查看/下载 + `/submit`；页面含**检查点 / 预备知识卡 / 辅助提示 / 复盘** | ✅ 本地实跑 |
+| `container/evidence.py` | 把提交内容落进 `fixtures/`，再调用**关卡自己的 `verify()`**（与离线版同一套判定） | ✅ 本地实跑 |
+| `container/bench_ops.py` | 容器内工作台：通用「列文件/读文件」+ 各关专属操作（p02 试跑、p04 解码、OCI 层查看…） | ✅ 本地实跑 |
+| `container/gen_images.py` + `images/lXX|pXX/Dockerfile` | 25 个镜像定义与构建脚本 | ✅ 已生成 |
+| `container/selftest_containers.py` | **不依赖 Docker** 的容器行为自检（分析型 / 实现型 / 服务型 / 序章 / 包形态） | ✅ 全绿 |
+| `deploy/run-native.ps1` / `stop-native.ps1` | 本机起停（PostgreSQL + GZCTF） | ✅ v2 实测 |
+| `deploy/import_pack.py` / `verify_import.py` | 一键导题 / 导入验收 | ✅ v2 实测 |
 | `deploy/docker-compose.yml` | 有 Docker 时的官方编排 | ⚠️ 未实测（本机无 Docker） |
 | `patches/` | 本机构建所需两个最小补丁 | ✅ 已应用 |
 
-**关键设计变更（相对上一版）**：
-
-| 上一版（错） | 现在 |
-|---|---|
-| 13 道附件题，附件里塞了 `flag.txt` → 等于送答案 | **零附件**；flag 由平台按队伍/实例注入，物料在容器启动时用该 flag 现场生成 |
-| 附件可被 `cat` 出答案 | 分析型关卡：物料可下载，但**只有把答案/证据提交正确，服务端才返回 flag** |
-| 没有可交互靶标 | 7 道服务型关卡是真正可交互的 Web 靶标；13 道分析型是"物料 + 校验器"网页 |
-
 ---
 
-## 2. 题目形态（20 道，全部容器）
+## 2. 题目形态
 
 | 形态 | 关卡 | 选手看到什么 | flag 怎么来 |
 |---|---|---|---|
-| **交互式 Web 靶标** | l04 l05 l06 l09 l11 l13 l19 | 打开地址就是一个可打的 Web 服务（RAG / Agent / 推理 API / 留言板 / JWT / 计时校验 / 攻击链） | 打穿后服务自己吐 flag（就是注入的 `GZCTF_FLAG`） |
-| **物料 + 校验器** | l00 l02 l03 l07 l08 l12 l14 l15 l16 l17 l18 l20 l21 | 页面里能下载物料（weights.bin / image.tar / 日志 / pyc / K8s 清单…），并有「提交答案」框 | 提交**答案或证据**：l07 交 path.json、l15/l16 交检测器源码、l21 交 email.json、其余交解出的 flag —— **判定通过才返回 flag** |
-| **外挂（多端口）** | l01 l10 | 讲师侧 compose 起三个/两个端口，题面给地址 | 同交互式 |
+| **序章（交互 / 校验）** | p01 p03（交互）· p02 p04（物料+校验） | 零基础四关：一次 HTTP 往返、写三个函数、view-source/F12、四种编码 | 交互关走完由服务返回；校验关提交实现/片段，判定通过才返回 |
+| **交互式 Web 靶标** | l01 l04 l05 l06 l09 l11 l13 l19 | 打开地址就是一个真实产品（助手 / RAG / Agent / 推理 API / 留言板 / JWT / 计时校验 / 攻击链） | 打穿后服务自己吐 flag（就是注入的 `GZCTF_FLAG`） |
+| **物料 + 校验器** | l00 l02 l03 l07 l08 l12 l14 l15 l16 l17 l18 l20 l21 | 页面里能查看/下载物料（权重 / 镜像 / 日志 / pyc / K8s 清单…），并有「提交答案」框 | 提交**产物**（报告 JSON / 实现源码 / 序列号 / 规格 JSON），判定通过才返回 |
+| **外挂（多端口）** | l10 | 讲师侧 compose 起 cluster + tap 两个端口，题面给地址 | 同交互式 |
 
-> 为什么 l01/l10 外挂：GZCTF 一个容器只暴露一个端口，而这两关的教学点就是"发现另一个端口"。
+> 只有 l10 需要外挂：GZCTF 一个容器只暴露一个端口，而它的教学点就是"从运维镜像口抓包"。
 
 ---
 
@@ -48,14 +61,19 @@
 
 - 题目包里**没有任何 flag 文本**（打包器会拒绝生成带 `files/` 或 attachment 的包）；
 - 容器启动时用 `GZCTF_FLAG` 现场生成物料：
-  - l00 的编号以**零宽字符**嵌在文档里（这是题目本身）；
-  - l12 的密文、l18 的镜像层、l20 的 pyc 里的 flag 都是**加密/隐藏**状态；
+  - l00 的编号藏在 **Unicode Tag 区**（不可见字符，本就是题目的一部分）；
+  - l12 的密文、l18 的镜像层、l03 的权重元数据都是**编码/隐藏**状态；
+  - l20 的 pyc **不含 flag**，只校验序列号（通过后由平台返回实例 flag）；
 - 分析型关卡多一道闸：flag 只由 `/submit` 在判定通过后返回；
 - 每个队伍/实例的 flag 不同（GZCTF 模板 `DSEC{[GZCTF_FLAG]}`），抄别人的 flag 无效。
 
-已用 `container/selftest_containers.py` 实测：l00 下载物**不含明文 flag**，清洗零宽字符后才还原；错误答案拿不到 flag；l15 提交烂检测器拿不到、达标检测器才拿到。
+已用 `container/selftest_containers.py` 实测：物料**不含明文 flag**；错误答案拿不到；
+l15 需训练集 + 隐藏留出集都 0/0；l11 的 XSS 链拿到的就是实例 flag；p02/p04 需提交实现/四片段。
 
 ---
+
+> **以下 §3.5–§10 是 v2（20 题）时期的实现记录与本机实测**，保留下来供排障参考；
+> v3.2 的变更与当前口径见 **§11–§12**。
 
 ## 3.5 工作台：分析也能在靶场里做完
 
@@ -275,35 +293,36 @@ GZCTF 的端口写死在源码常量 `src/GZCTF/Server.cs`（`ServerPort=8080`�
 
 ---
 
-## 7. 多端口关卡（l01、l10）怎么用
+## 7. 多端口关卡（v3 之后只剩 l10）
 
-GZCTF 的容器题只暴露一个端口，而这两关的教学点恰恰是"发现另一个端口"。两种做法：
+GZCTF 的容器题只暴露一个端口。v3 之后**只有 l10** 需要多端口（cluster + tap），
+它的教学点是"从运维镜像口抓包"，所以单容器放不下。
 
-**做法 1（推荐）**：用 compose 起独立靶标，题目内容里写地址。
+**做法 1（推荐）**：讲师侧起独立靶标，题面写地址。
 
-``bash
+```powershell
 cd range
-python range.py start l01     # 打印三个端口
-python range.py start l10     # 打印两个端口
-``
-题目描述里写：`目标：10.0.0.5:30001 / 30002 / 30003（由讲师在开赛前启动）`。
+python range.py start l10     # 打印 cluster / tap 两个端口
+```
 
-**做法 2**：保留在 CLI 靶场里（`range/打開靶场.cmd`），不放进 GZCTF。
+题目描述里写：`目标：10.0.0.5:30001（业务面）/ 30002（镜像口），开赛前由讲师启动`。
+
+**做法 2**：安排在课内/赛后用离线靶场完成（`python range.py start l10`）。
+
+> l01 已在 v3 收成单端口，不再需要外挂。
 
 ---
 
 ## 8. flag 与重置
 
-- 静态题：`flags.json` 里的固定 flag（打包时写入题目 JSON，并写进附件 `flag.txt`，供 `dsectools.py` 校验通过后输出）。
-- 容器题：`DSEC{[GZCTF_FLAG]}` 模板，每个队伍/实例由平台随机生成并通过环境变量注入。
-- 重新生成 flag：删掉 `flags.json` 再跑 `python b`build_pack.py`，然后重新导入包（或在 GZCTF 里批量改 flag）。
-
-> ⚠️ 静态题附件可被翻找（`flag.txt` 就在里面），这是静态附件题的固有边界；
-> 需要严格判分请改用容器形态——把该关加入 `bbuild_pack.py` 的 `PLAN` 改成 `container` 并补 Dockerfile 即可。
+- 全部为容器题：`DSEC{[GZCTF_FLAG]}` 模板，每个队伍/实例由平台随机生成，通过环境变量注入容器；
+- 重新生成题包：`python build_pack.py`（不需要 `flags.json`，包里没有任何 flag）；
+- 重置某个实例：GZCTF 题目页「销毁/重建容器」，会拿到新的实例 flag；
+- 旧的 `flags.json` 只属于 v2 静态题，已不再使用。
 
 ---
 
-## 9. 已核验 / 未核验（诚实清单）
+## 9. 已核验 / 未核验（v2 历史记录，2026-12-11）
 
 **已核验（本机实测，2026-12-11）**
 
@@ -343,7 +362,7 @@ python range.py start l10     # 打印两个端口
 
 | 项 | v2 | v3 |
 |---|---|---|
-| 题目数 | 20 题（13 分析 + 7 服务） | **21 容器题 + 1 外挂**（l10 双端口 → compose 外挂） |
+| 题目数 | 20 题（13 分析 + 7 服务） | v3：21 容器 + 1 外挂；**v3.2：25 容器 + 1 外挂（含序章 p01–p04）** |
 | 单端口关卡 | l01 三端口 | l01 收成单端口，**可以进容器**了 |
 | 题面 | 目标 + 形态 | 目标 + 领域 + **本关学会 / 建议工具 / 检查点**（从 `META` 自动生成） |
 | 答案形态 | flag 或证据 | **产物**：报告 JSON / 实现源码 / 序列号 / 规格 JSON（与 CLI 完全一致） |
@@ -370,15 +389,34 @@ python range.py start l10     # 打印两个端口
 ### 本轮验证（本机，无 Docker）
 
 ```
-python gzctf/container/selftest_containers.py
+python gzctf/container/selftest_containers.py     9/9 全绿
   ✓ l00：物料不含明文 flag；错误规格不给 flag；正确规格返回实例 flag
   ✓ l15：全放行检测器不通过；达标检测器（含隐藏留出集）通过并返回实例 flag
   ✓ l11：机器人执行 payload，收回的就是实例 flag
-  ✓ 包形态：21 题全为动态容器、零附件
-python gzctf/build_pack.py      21 容器题 + 1 外挂，校验通过
-python gzctf/container/gen_images.py   重新生成 21 个 Dockerfile
+  ✓ p02：不完整实现不通过；三个函数都成立才返回实例 flag
+  ✓ p04：四个片段全对才返回实例 flag（t4 就是实例 flag）
+  ✓ p01：读响应头 → 带请求头 → 发 JSON → 收尾，返回实例 flag
+  ✓ 包形态：25 题全为动态容器、零附件
+python gzctf/build_pack.py          25 容器题 + 1 外挂，校验通过
+python gzctf/container/gen_images.py  生成 25 个 Dockerfile（含 p01–p04 的正确 COPY 路径）
 ```
 
 > 仍未在本机验证：GZCTF 平台侧（.NET + PostgreSQL + 假 dockerd）的完整闭环。
-> 本机没有 Docker，平台外壳此前跑通过（见 §16–§26），但 v3 之后**没有重新起平台**；
+> 本机没有 Docker，平台外壳在 v2 时期跑通过（见 §9），但 **v3.2 之后没有重新起平台**；
 > 容器题的正确性用"本地模拟镜像布局"的等价测试保证。
+
+---
+
+## 12. v3.2 变更（2026-12-12）：GZCTF 成为默认形态
+
+| 项 | 变更 |
+|---|---|
+| 形态定位 | **GZCTF 为默认部署形态**；`range/` 的离线控制台作为"无 Docker / 自学"备用形态，两者共用关卡 `verify()` |
+| 题目 | 新增序章 **p01–p04**（25 容器题）；出题顺序 p01–p04 → l00–l21；l10 仍为外挂 |
+| 容器页 | 题目页补齐 **预备知识卡 / 辅助提示（免费、不含答案）/ 通关复盘**，与离线版一致 |
+| 序章入口 | p02 提交实现（容器内跑样例自检 + 新输入判定）；p04 提交四个片段；p01/p03 为交互靶标 |
+| 工作台 | 新增 p02「试跑我的三个函数」（去掉 flag 环境变量）、p04「解出四个片段」 |
+| 判分 | 全部走 `evidence.py → 关卡 verify()`；序章 p02/p04 也纳入 |
+| 镜像 | `Dockerfile.tmpl` 改为 `COPY __PATH__`，序章镜像能正确拷贝 `range/prologue/...` |
+| 文档 | 本文件重写头部（当前状态 / 题目形态 / flag 保证）；旧的 20 题实测记录保留在 §3.5–§10 |
+

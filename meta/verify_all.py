@@ -80,12 +80,16 @@ for rel in ("build_pack.py", "README.md",
             "deploy/selfcheck.py", "deploy/ui_check.js", "deploy/ui_all.js", "deploy/ui_services.py", "deploy/ui_navcheck.py", "deploy/playthrough.py", "deploy/wsrx_stub.py",
             "deploy/fake_docker.py",
             "deploy/run-native.ps1", "deploy/stop-native.ps1",
-            "patches/apply_patches.py", "patches/README.md",
-            "pack/DSEC-Range-GZCTF.zip"):
+            "patches/apply_patches.py", "patches/README.md"):
     check(f"gzctf {rel}", os.path.exists(os.path.join(gz, *rel.split("/"))), "")
+# 题包是构建产物（不入库）：只校验生成脚本与镜像定义，不要求 zip 存在
+check("gzctf 题包生成脚本", os.path.exists(os.path.join(gz, "build_pack.py")), "")
 _img = os.path.join(gz, "container", "images")
-_n = len([d for d in os.listdir(_img) if d.startswith("l")]) if os.path.isdir(_img) else 0
-check("gzctf 容器 Dockerfile 21 个", _n == 21, f"实际 {_n}")
+_imgs = [d for d in os.listdir(_img) if os.path.isdir(os.path.join(_img, d))] \
+    if os.path.isdir(_img) else []
+check("gzctf 容器 Dockerfile 25 个", len(_imgs) == 25, f"实际 {len(_imgs)}")
+for _rid in ("p01", "p04", "l00", "l21"):
+    check(f"gzctf 镜像 {_rid}", os.path.exists(os.path.join(_img, _rid, "Dockerfile")), "")
 check("range 设计规范", os.path.exists(os.path.join(rng, "DESIGN-v3.md")), "")
 check("range 设计审计脚本", os.path.exists(os.path.join(rng, "audit_design.py")), "")
 _solver_dir = os.path.join(rng, "solvers")

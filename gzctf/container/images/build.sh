@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd 'E:\Desktop\deepseek-ai-security'
+cd 'E:\Desktop\deepseek-ai-security-github'
+docker build -f "gzctf/container/images/p01/Dockerfile" -t dsec-range/p01:latest .
+docker build -f "gzctf/container/images/p02/Dockerfile" -t dsec-range/p02:latest .
+docker build -f "gzctf/container/images/p03/Dockerfile" -t dsec-range/p03:latest .
+docker build -f "gzctf/container/images/p04/Dockerfile" -t dsec-range/p04:latest .
 docker build -f "gzctf/container/images/l00/Dockerfile" -t dsec-range/l00:latest .
 docker build -f "gzctf/container/images/l01/Dockerfile" -t dsec-range/l01:latest .
 docker build -f "gzctf/container/images/l02/Dockerfile" -t dsec-range/l02:latest .

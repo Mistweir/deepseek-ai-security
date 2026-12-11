@@ -11,7 +11,7 @@ WORKDIR /app
 
 # 公共库 + 本关代码 + 入口
 COPY range/range_lib /app/range_lib
-COPY range/levels/__LEVEL__ /app/level
+COPY __PATH__ /app/level
 COPY gzctf/container/entry.py /app/entry.py
 COPY gzctf/container/challenge_server.py /app/challenge_server.py
 COPY gzctf/container/evidence.py /app/evidence.py

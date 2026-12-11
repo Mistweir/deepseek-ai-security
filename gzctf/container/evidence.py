@@ -135,7 +135,30 @@ def check_l00(fixtures: str, answer: str):
     return True, "水印解对了：finding / sig / 核对号三者自洽。"
 
 
+def check_p02(fixtures: str, answer: str):
+    """p02 容器模式：提交三个函数的实现（写入 lesson.py 后跑关卡自己的 verify）。"""
+    if "def decode_b64" not in answer or "def hex_to_text" not in answer:
+        return False, ("提交实现源码：至少包含 decode_b64 / hex_to_text / second_line 三个函数"
+                       "（可以直接改任务书里的 lesson.py）。")
+    _write(fixtures, "lesson.py", answer)
+    return _verify(_CTX["flag"])
+
+
+def check_p04(fixtures: str, answer: str):
+    """p04 容器模式：提交四个片段（JSON），写完 answers.json 再跑关卡 verify。"""
+    data = _need_json(answer)
+    if data is None:
+        return False, '答案应为 JSON：{"t1": "...", "t2": "...", "t3": "...", "t4": "..."}'
+    for key in ("t1", "t2", "t3", "t4"):
+        if not str(data.get(key, "")).strip():
+            return False, f"缺少片段 {key}（四个文件各解一次，都要填）"
+    _write(fixtures, "answers.json", json.dumps(data, ensure_ascii=False, indent=1) + "\n")
+    return _verify(_CTX["flag"])
+
+
 CHECKERS = {
+    "p02": check_p02,
+    "p04": check_p04,
     "l00": check_l00,
     "l02": _json_artifact("report.json"),
     "l03": _code_artifact("loader.py"),

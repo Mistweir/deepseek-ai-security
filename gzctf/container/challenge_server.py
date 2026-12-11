@@ -153,6 +153,15 @@ def load_level():
 MOD = load_level()
 META = getattr(MOD, "META", {}) or {}
 RID = str(META.get("id") or os.path.basename(LEVEL_DIR).split("-")[0])
+# 辅助层（预备知识卡 / 操作建议 / 复盘）：与离线版共用 range_lib/assist.py
+try:
+    from range_lib import assist as _ASSIST
+    _EXTRA = _ASSIST.META_EXTRA.get(RID, {})
+except Exception:  # noqa: BLE001
+    _EXTRA = {}
+PREREQ = list(META.get("prereq") or _EXTRA.get("prereq") or [])
+ASSIST = list(META.get("assist") or _EXTRA.get("assist") or [])
+DEBRIEF = dict(META.get("debrief") or {})
 CTX = Shim(RID)
 
 # 把判定器需要的上下文交给 evidence.py（容器模式与 CLI 模式共用关卡 verify）
@@ -245,8 +254,33 @@ def index(req, m):
     hints_block = (f'<details><summary>查看线索（{len(META.get("hints", []) or [])} 条）</summary>'
                    f'<ul>{hints}</ul></details>' if hints else "")
 
+    assist_items = ""
+    for a in ASSIST:
+        text = a.get("text", "") if isinstance(a, dict) else str(a)
+        assist_items += f"<li>{UI.esc(text)}</li>"
+    assist_block = (f'<details><summary>辅助提示（{len(ASSIST)} 条 · 免费 · 不含答案）</summary>'
+                    f'<ul>{assist_items}</ul></details>' if assist_items else "")
+
+    prereq_html = "".join(
+        f'<div style="margin:0 0 10px"><b>{UI.esc(c.get("t", ""))}</b>'
+        f'<div class="muted" style="white-space:pre-wrap">{UI.esc(c.get("d", ""))}</div></div>'
+        for c in PREREQ if isinstance(c, dict))
+    prereq_block = (f'<h2 style="font-size:16px;margin:26px 0 10px">开打前该知道的</h2>'
+                    f'<div class="note">{prereq_html}</div>' if prereq_html else "")
+
+    debrief_items = ""
+    for key, label in (("took", "通用手法"), ("real", "真实世界"),
+                       ("fix", "正确修法"), ("next", "下一步")):
+        if DEBRIEF.get(key):
+            debrief_items += (f'<p><b>{UI.esc(label)}</b></p>'
+                              f'<pre class="term">{UI.esc(str(DEBRIEF[key]))}</pre>')
+    debrief_block = (f'<details><summary>复盘（通关后再看）</summary>{debrief_items}</details>'
+                     if debrief_items else "")
+
     skills = "、".join(META.get("skills", []) or ["—"])
     objective = UI.esc(META.get("objective", ""))
+    teach = META.get("teach") or ""
+    tools = "、".join(META.get("tools") or []) or "—"
 
     actions = ['<a class="btn-primary" href="/bench">打开做题台 →</a>']
     if rows:
@@ -262,12 +296,15 @@ def index(req, m):
   <h2>任务目标</h2>
   <p>{objective}</p>
   <p class="muted">领域：{UI.esc(META.get('domain', '-'))} ·
-     技能：{UI.esc(skills)}</p>
+     {'本关学会：' + UI.esc(teach) if teach else ''}</p>
+  <p class="muted">建议工具：{UI.esc(tools)} ｜ 技能：{UI.esc(skills)}</p>
 </div>
 
 <div class="actions">{''.join(actions)}</div>
 
-<h2>建议步骤</h2>
+{prereq_block}
+
+<h2>检查点（判分看这些证据，不能跳步）</h2>
 <ol class="steps">{''.join(f"<li>{UI.esc(x)}</li>" for x in _steps_from_meta())}</ol>
 
 <h2 style="font-size:16px;margin:26px 0 10px">本关物料</h2>
@@ -277,7 +314,7 @@ def index(req, m):
 <div class="note">判定通过后页面会返回本实例的 flag（每个队伍/实例不同）。</div>
 <div style="height:12px"></div>
 <fieldset><legend>答案 / 证据</legend>
-  <textarea id="a" placeholder="DSEC{{...}}，或本关要求的证据（path.json、检测器源码等）"></textarea>
+  <textarea id="a" placeholder="DSEC{...}，或本关要求的证据（报告 JSON、实现源码、序列号等）"></textarea>
   <div style="margin-top:12px"><button onclick="sub()">提交</button></div>
   <div id="out" style="margin-top:12px"></div>
 </fieldset>
@@ -298,6 +335,8 @@ async function sub(){{
 </script>
 
 {hints_block}
+{assist_block}
+{debrief_block}
 
 <h2 style="font-size:16px;margin:26px 0 10px">题目全文</h2>
 <details><summary>展开</summary><pre>{UI.esc(readme)}</pre></details>

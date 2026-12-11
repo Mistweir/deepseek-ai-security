@@ -87,8 +87,12 @@
 | gzctf deploy/stop-native.ps1 | OK |  |
 | gzctf patches/apply_patches.py | OK |  |
 | gzctf patches/README.md | OK |  |
-| gzctf pack/DSEC-Range-GZCTF.zip | OK |  |
-| gzctf 容器 Dockerfile 21 个 | OK | 实际 21 |
+| gzctf 题包生成脚本 | OK |  |
+| gzctf 容器 Dockerfile 25 个 | OK | 实际 25 |
+| gzctf 镜像 p01 | OK |  |
+| gzctf 镜像 p04 | OK |  |
+| gzctf 镜像 l00 | OK |  |
+| gzctf 镜像 l21 | OK |  |
 | range 设计规范 | OK |  |
 | range 设计审计脚本 | OK |  |
 | range solvers 22 个 | OK | 实际 22 |
@@ -97,6 +101,7 @@
 | range 序章说明 | OK |  |
 | range 辅助层 | OK |  |
 | range 序章运行器 | OK |  |
+| README.md 链接 gzctf/README.md | OK | 不存在 |
 | README.md 链接 range/assets/console-home.png | OK | 不存在 |
 | README.md 链接 README.md | OK | 不存在 |
 | README.md 链接 COURSE-OUTLINE.md | OK | 不存在 |
